@@ -1,0 +1,88 @@
+# Biome config
+
+How to build, merge and prove the project's `biome.json`. The base is [templates/config/biome.json](../templates/config/biome.json). Write it at the repo root. If the project uses `biome.jsonc`, edit that file instead.
+
+## Check the installed Biome
+
+Read the version from `node_modules/@biomejs/biome/package.json`. If Biome is not installed, use the latest 2.x through the package manager's runner (`bunx`, `pnpm dlx`, `npx`, `yarn dlx`) and report the missing dev dependency with its add command.
+
+- Biome 1.x: stop this step. Report that Biome 2 is required and that `biome migrate` upgrades the config. Write nothing.
+- Look up rule names in `node_modules/@biomejs/biome/configuration_schema.json`. If it has no `useTailwindSortedClasses`, replace that nursery entry with `"useSortedClasses": { "level": "error", "options": { "functions": ["cn", "cva"] } }`. If it has no `tailwindDirectives`, drop the `css` block.
+- Add `"$schema": "https://biomejs.dev/schemas/<version>/schema.json"` with the version in use.
+
+## Restricted imports
+
+Build one options object, `R`, and put it where the base has `"{{restrictedImports}}"`. Overrides in Biome replace a rule's options instead of adding to them, so every override below sets `"noRestrictedImports": { "level": "error", "options": ... }` with all of `R` plus its own patterns.
+
+`R.paths`:
+
+| Import | Entry |
+|---|---|
+| `axios` | `"Use the api client from lib/api-client"` |
+| `react` | `{ "importNames": ["forwardRef"], "message": "Pass ref as a prop" }` |
+| `@tanstack/react-form` | `{ "importNames": ["useForm"], "message": "Use useAppForm from the form kit" }` |
+| each icon package in `lucide-react`, `@tabler/icons-react`, `react-icons` other than `iconLib` | `"Use <iconLib>"` |
+
+`R.patterns`:
+
+- `{ "group": ["./*", "../*", "./**", "../**"], "message": "Import through the alias or package name, not a relative path" }`
+- `{ "group": ["react-icons/**"], "message": "Use <iconLib>" }` unless `iconLib` is `react-icons`
+
+Then add the user's own entries (see Merge) after ours.
+
+Globs need `**` to match more than one path segment: `@/features/*` does not match `@/features/auth/api/sign-in`.
+
+## Overrides
+
+Append these after the base override, in this order. A later override wins over an earlier one for the same file. `S` is the source root: `src` when `appRoot` is `.`, else `<appRoot>/src`. Each `+ x` means `R` with pattern `x` added.
+
+In-app (`placement=in-app`):
+
+1. `S/features/**`: `R + { "group": ["@/features/**", "@/routes/**", "@/app/**"], "message": "A Feature imports only itself and the Shared layer" }`.
+2. For each folder `F` in `S/features/`: `S/features/F/**`: `R + { "group": ["@/features/**", "!@/features/F/**", "@/routes/**", "@/app/**"], "message": "A Feature imports only itself and the Shared layer" }`.
+3. `S/{components,hooks,lib,schemas,types,testing}/**`: `R + { "group": ["@/features/**", "@/routes/**", "@/app/**"], "message": "Shared code never imports Features or the App layer" }`.
+4. `S/lib/api-client.ts`: rule 3's options without the `axios` path.
+5. `S/components/form/**`: rule 3's options without the `@tanstack/react-form` path.
+
+Package mode (`placement=package-per-feature`, `scope` such as `@acme`):
+
+1. `packages/features/**`: `R + { "group": ["<scope>/feature-*", "<scope>/feature-*/**"], "message": "A feature package never imports another feature package" }`.
+2. For each package folder `F` in `packages/features/`, with package name `<scope>/feature-<name>` from its `package.json`: `packages/features/F/**`: `R + { "group": ["<scope>/feature-*", "<scope>/feature-*/**", "!<scope>/feature-<name>", "!<scope>/feature-<name>/**"], ... }`.
+3. `packages/{ui,core}/**`: `R + { "group": ["<scope>/feature-*", "<scope>/feature-*/**"], "message": "ui and core never import feature packages" }`.
+4. `packages/core/src/lib/api-client.ts`: rule 3's options without the `axios` path.
+5. `packages/ui/src/components/form/**`: rule 3's options without the `@tanstack/react-form` path.
+
+Rule 1 fails closed: a new Feature's imports of its own files fail until its override from rule 2 exists. Tell the user to re-run setup or copy a rule 2 override after adding a Feature.
+
+## Merge
+
+With no config file, write the built config.
+
+With one, merge key by key into the existing file:
+
+- Every key the built config sets takes our value. Each place where the old value differed is a conflict. Record it as `path: old -> new`, such as `linter.rules.suspicious.noConsole: "off" -> "error"`.
+- Keys we don't set stay as they are: formatter, files, vcs, javascript, assist, other rules.
+- `noRestrictedImports`: rebuild it from `R`. Keep each user `paths` entry whose key we don't set and each user `patterns` entry that isn't one of ours, and add them after our entries in the base rule and in every override we write. A user `paths` entry for a key we set is a conflict.
+- `overrides`: an existing override whose `includes` equals one we generate is replaced and is a conflict if it differed. Keep every other override after ours. If a kept override sets `noRestrictedImports`, it replaces our options for its files; report it as a conflict.
+
+Report every conflict to the user before writing, in the drafts step, and again in the summary.
+
+## Prove the rules work
+
+After writing:
+
+1. Run `biome lint --reporter=json` on the source root and keep the diagnostics as the baseline (category, file and line).
+2. Plant two temporary Features. In-app: `S/features/zz-probe-a/probe.ts` and `S/features/zz-probe-b/probe.ts`. Package mode: `packages/features/zz-probe-a/src/probe.ts` and `packages/features/zz-probe-b/src/probe.ts`. Probe b holds `export const probeB = 1`. Probe a holds:
+
+   ```ts
+   import axios from 'axios'
+   import { probeB } from '@/features/zz-probe-b/probe'
+
+   export const probeA = [axios, probeB]
+   ```
+
+   In package mode import `<scope>/feature-zz-probe-b/probe` instead.
+3. Run Biome again. Pass when it reports `lint/style/noRestrictedImports` on both import lines of probe a. If either is missing, the config is wrong: fix it and repeat.
+4. Delete both probe folders and run Biome again. Pass when the diagnostics are the same set as the baseline (same category, file and line). The baseline may hold errors already in the project; report their count by rule in the summary.
+
+Never leave the probe folders behind, also when a check fails.
