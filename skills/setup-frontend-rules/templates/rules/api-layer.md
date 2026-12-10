@@ -5,9 +5,9 @@ All server communication goes through one axios client, one file per operation, 
 
 ## The client: `lib/api-client.ts` (Shared layer)
 
-- There is exactly one axios instance, `api`. **Never import `axios` anywhere else** (lint enforces this).
+- There is exactly one axios instance, `api`. **Import `api` for every request; never import `axios` anywhere else** (lint enforces this).
 - It sets `baseURL` from `config/env` and `withCredentials: true`.
-- A response interceptor unwraps `response.data`, so requests resolve to the body. Never read `.data` off a response.
+- A response interceptor unwraps `response.data`, so requests resolve to the body. Use the resolved value as the body; never read `.data` off a response.
 - An error interceptor turns every failure (network failure, timeout, or 4xx/5xx) into an `ApiError`. Code never touches `AxiosError`.
 
 ```ts
@@ -17,7 +17,7 @@ export type ApiFnReturnType<FnType extends (...args: never[]) => Promise<unknown
   Awaited<ReturnType<FnType>>
 
 declare module '@tanstack/react-query' {
-  // Module augmentation requires interface
+  // biome-ignore lint/style/useConsistentTypeDefinitions: module augmentation merges only into an interface
   interface Register {
     defaultError: ApiError
   }
@@ -45,8 +45,8 @@ export const queryClient = new QueryClient({
 ## Security
 
 - Auth is an httpOnly session cookie, sent automatically through `withCredentials`.
-- Never store tokens in `localStorage`, `sessionStorage`, or JS state. Never set `Authorization` headers by hand.
-- Never put secrets in `VITE_*` env vars. Everything in them ships to the browser.
+- Leave tokens to the cookie: never store them in `localStorage`, `sessionStorage`, or JS state, and never set `Authorization` headers by hand.
+- Keep secrets on the server: never put them in `VITE_*` env vars. Everything in them ships to the browser.
 
 ## Operation files: `<feature>/api/<verb-noun>.ts`
 

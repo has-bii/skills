@@ -10,13 +10,13 @@ import type { ComponentProps } from "react"
 import { useState } from "react"
 import { errorText } from "{{ui}}/components/form/error-text"
 import { useFieldContext, useFormContext } from "{{ui}}/components/form/form-hook"
-import { Field, FieldDescription, FieldError, FieldLabel } from "{{ui}}/components/ui/field"
+import { Field, FieldDescription, FieldError, FieldLabel } from "{{primitives}}/field"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-} from "{{ui}}/components/ui/input-group"
+} from "{{primitives}}/input-group"
 
 type PasswordFieldProps = Omit<
   ComponentProps<typeof InputGroupInput>,

@@ -8,8 +8,8 @@ import { IconAlertTriangle as TriangleAlertIcon, IconChevronDown as ChevronDownI
 import type { ErrorComponentProps } from "@tanstack/react-router"
 import { Link, useRouter } from "@tanstack/react-router"
 import { useState } from "react"
-import { Button } from "{{ui}}/components/ui/button"
-import { Spinner } from "{{ui}}/components/ui/spinner"
+import { Button } from "{{primitives}}/button"
+import { Spinner } from "{{primitives}}/spinner"
 import { isApiError, toErrorView } from "{{shared}}/lib/api-error"
 
 type PageErrorView = {

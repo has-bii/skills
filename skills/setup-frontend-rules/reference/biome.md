@@ -20,6 +20,11 @@ Read the version from `node_modules/@biomejs/biome/package.json`. If Biome is no
 - Look up rule names in `node_modules/@biomejs/biome/configuration_schema.json`. If it has no `useTailwindSortedClasses`, replace that nursery entry with `"useSortedClasses": { "level": "error", "options": { "functions": ["cn", "cva"] } }`. If it has no `tailwindDirectives`, drop the `css` block.
 - Add `"$schema": "https://biomejs.dev/schemas/<version>/schema.json"` with the version in use.
 
+Build-time notes (checked on Biome 2.6):
+
+- `useNamingConvention` stays bare `"error"`. Its defaults already accept CONSTANT_CASE and PascalCase module constants, PascalCase components, `xSchema`, `useX` and `Route`, so it needs no `conventions`.
+- `nursery/useTailwindSortedClasses` replaced `style/useSortedClasses` and reads its class functions from the top-level `tailwind` config, whose defaults include `cn` and `cva`. Only the `useSortedClasses` fallback above needs `options.functions`.
+
 ## Restricted imports
 
 Build one options object, `R`, and put it where the base has `"{{restrictedImports}}"`. Overrides in Biome replace a rule's options instead of adding to them, so every override below sets `"noRestrictedImports": { "level": "error", "options": ... }` with all of `R` plus its own patterns.
@@ -95,4 +100,4 @@ After writing:
 3. Run Biome again. Pass when it reports `lint/style/noRestrictedImports` on both import lines of probe a. If either is missing, the config is wrong: fix it and repeat.
 4. Delete both probe folders and run Biome again. Pass when the diagnostics are the same set as the baseline (same category, file and line). The baseline may hold errors already in the project; report their count by rule in the summary.
 
-Never leave the probe folders behind, also when a check fails.
+Delete the probe folders before moving on, also when a check fails: none may remain.

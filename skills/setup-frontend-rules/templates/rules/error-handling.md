@@ -34,11 +34,18 @@ export const toErrorView = (error: unknown) => /* { title, message } with fallba
 The router sets the defaults once in `app/`:
 
 ```ts
-createRouter({
+export const router = createRouter({
   routeTree,
   defaultErrorComponent: PageError,
   defaultNotFoundComponent: PageNotFound,
 })
+
+declare module '@tanstack/react-router' {
+  // biome-ignore lint/style/useConsistentTypeDefinitions: module augmentation merges only into an interface
+  interface Register {
+    router: typeof router
+  }
+}
 ```
 
 - `PageError` and `PageNotFound` are shared components in `{{ui}}/components/`.

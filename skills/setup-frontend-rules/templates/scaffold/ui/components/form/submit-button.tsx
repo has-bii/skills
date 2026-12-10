@@ -1,8 +1,8 @@
 // frontend-rules: submit-button v1
 import { useStore } from "@tanstack/react-form"
 import { useFormContext } from "{{ui}}/components/form/form-hook"
-import { Button } from "{{ui}}/components/ui/button"
-import { Spinner } from "{{ui}}/components/ui/spinner"
+import { Button } from "{{primitives}}/button"
+import { Spinner } from "{{primitives}}/spinner"
 
 type SubmitButtonProps = {
   label: string

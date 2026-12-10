@@ -55,10 +55,10 @@ import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { server } from '{{shared}}/testing/server'
 
-<!-- if msw3=yes -->
+<!-- if msw=3 -->
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
 <!-- end -->
-<!-- if msw3=no -->
+<!-- if msw=1,2 -->
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 <!-- end -->
 afterEach(() => {
@@ -80,7 +80,7 @@ afterAll(() => server.close())
 - `vi.mock` / `vi.stubGlobal` are allowed only for browser APIs jsdom lacks and for third-party modules with side effects.
 - Default handlers return the happy path. A test that needs a different response overrides it inline with `server.use(...)`:
 
-<!-- if msw2=yes -->
+<!-- if msw=2,3 -->
 ```ts
 server.use(
   http.post(`${API_URL}/users`, () =>
@@ -92,7 +92,7 @@ server.use(
 )
 ```
 <!-- end -->
-<!-- if msw2=no -->
+<!-- if msw=1 -->
 ```ts
 server.use(
   rest.post(`${API_URL}/users`, (_req, res, ctx) =>

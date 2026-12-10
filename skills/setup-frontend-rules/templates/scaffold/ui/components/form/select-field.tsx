@@ -2,14 +2,14 @@
 import { useStore } from "@tanstack/react-form"
 import { errorText } from "{{ui}}/components/form/error-text"
 import { useFieldContext, useFormContext } from "{{ui}}/components/form/form-hook"
-import { Field, FieldDescription, FieldError, FieldLabel } from "{{ui}}/components/ui/field"
+import { Field, FieldDescription, FieldError, FieldLabel } from "{{primitives}}/field"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "{{ui}}/components/ui/select"
+} from "{{primitives}}/select"
 
 type SelectFieldProps<T extends string> = {
   items: { value: T; label: string }[]

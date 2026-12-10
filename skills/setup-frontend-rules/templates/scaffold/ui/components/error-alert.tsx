@@ -1,5 +1,5 @@
 // frontend-rules: error-alert v1
-import { Alert, AlertDescription, AlertTitle } from "{{ui}}/components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "{{primitives}}/alert"
 import { toErrorView } from "{{shared}}/lib/api-error"
 
 type ErrorAlertProps = {

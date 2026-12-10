@@ -36,20 +36,23 @@ In package mode, each package ships source through subpath `exports`. `.tsx` fil
 | `ui` | `{ "./components/*": "./src/components/*.tsx", "./lib/*": "./src/lib/*.ts", "./hooks/*": "./src/hooks/*.ts" }` |
 | each Feature | `{ "./*": "./src/*.ts" }`, plus `"./components/*": "./src/components/*.tsx"` when it has components |
 
-When `packages/core/package.json` or `packages/ui/package.json` is missing, or has no `exports`, list the entry in the summary as a manual edit. Never edit an existing `package.json` yourself. The same goes for the workspace globs in the root `package.json`, which must cover `packages/*` and `packages/features/*`. Do not use array targets: Vite only tries the first one.
+When `packages/core/package.json` or `packages/ui/package.json` is missing, or has no `exports`, list the entry in the summary as a manual edit, and leave every existing `package.json` as it is. The same goes for the workspace globs in the root `package.json`, which must cover `packages/*` and `packages/features/*`. Use a single string target for each export: Vite only tries the first entry of an array.
 
 ## 2. Render
 
 Render each source like a Rule doc, following [placeholders.md](placeholders.md): resolve `<!-- if -->` blocks, then replace `{{shared}}`, `{{ui}}` and the other placeholders. The stamp is already line 1, and there is no template-only text to strip.
 
 - Icons: the sources have blocks for `iconLib=lucide-react` and `iconLib=@tabler/icons-react`. For any other icon library, keep the `lucide-react` block and change that import to the matching icons of the chosen library, keeping the local names (`TriangleAlertIcon` and so on).
-- Primitives are imported from `{{ui}}/components/ui/<name>`. In an in-app project whose `components.json` sets `aliases.ui` to something other than `@/components/ui`, use that alias instead.
+- Primitives are imported from `{{primitives}}/<name>`. In package mode that is `<scope>/ui/components/ui`. In-app, set `primitivesPath` in step 1 of SKILL.md:
+  1. `components.json` at `appRoot` has `aliases.ui`: use it as is (such as `@/components/ui` or `@/primitives`).
+  2. No `components.json`: ask the user for the import path of the Primitives. Offer as the default the folder under the source root that holds `button.tsx` or `input.tsx` (such as `src/primitives/` as `@/primitives`), else `@/components/ui`.
 
 Done when: no rendered file contains `{{`, `<!-- if` or `<!-- end -->`.
 
 ## 3. Create only missing files
 
-- A destination that already exists is **skipped**: never overwrite, merge or edit it, even when it has an older stamp. List every skipped path.
+- A destination that already exists is **skipped**: leave it exactly as it is, even when it has an older stamp. List every skipped path.
+- A `.ts` destination counts as existing when the same path with `.tsx` exists, and the other way round (`components/form/error-text.tsx` is skipped next to an existing `error-text.ts`).
 - Every other file is **created**.
 - In the `.gitignore` next to `playwright.config.ts`, add the line `e2e/.auth/` when it is missing, creating the file if needed. This is the only edit to an existing file.
 - On a re-run, the same rules apply: existing Scaffold files are left alone, whatever their stamp.
@@ -68,7 +71,7 @@ In package mode, check each package's own `package.json`, since a workspace pack
 
 Use workspace versions for `<scope>/*` packages (`workspace:*` for bun, pnpm and yarn, `*` for npm). List one add command per package, run from that package's folder.
 
-The scaffold uses these shadcn Primitives (in package mode, under `packages/ui`, added from that folder with its own `components.json`): `alert`, `button`, `field`, `input`, `input-group`, `select`, `spinner`, `sonner`. List each one whose file is missing under the `ui` alias, with one command for the chosen package manager:
+The scaffold uses these shadcn Primitives (in package mode, under `packages/ui`, added from that folder with its own `components.json`): `alert`, `button`, `field`, `input`, `input-group`, `select`, `spinner`, `sonner`. List each one whose file is missing from the folder `{{primitives}}` points to, with one command for the chosen package manager:
 
 | packageManager | command |
 |---|---|
@@ -77,11 +80,11 @@ The scaffold uses these shadcn Primitives (in package mode, under `packages/ui`,
 | npm | `npx shadcn@latest add <names>` |
 | yarn | `yarn dlx shadcn@latest add <names>` |
 
-Install nothing and run no shadcn command yourself. The Scaffold files typecheck once the listed installs are done.
+Leave installs and shadcn commands to the user: list them only. The Scaffold files typecheck once the listed installs are done.
 
 ## 5. Test config
 
-The tests need the Vitest `test` block from the testing Rule doc in `vite.config.ts` (or `vitest.config.ts`). When it is missing, list it in the summary as a manual edit, with the block to paste. Do not edit the Vite config yourself.
+The tests need the Vitest `test` block from the testing Rule doc in `vite.config.ts` (or `vitest.config.ts`). When it is missing, list it in the summary as a manual edit, with the block to paste, and leave the Vite config as it is.
 
 In package mode, `core` and `ui` get their `vitest.config.ts` from the scaffold, merging `sharedTestConfig` from `<scope>/config-vitest/vitest.shared`. For each app and each Feature package without a Vitest config, list the one to add:
 

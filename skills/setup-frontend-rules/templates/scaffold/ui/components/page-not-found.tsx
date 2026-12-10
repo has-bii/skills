@@ -6,7 +6,7 @@ import { FileQuestionIcon } from "lucide-react"
 import { IconFileUnknown as FileQuestionIcon } from "@tabler/icons-react"
 <!-- end -->
 import { Link } from "@tanstack/react-router"
-import { Button } from "{{ui}}/components/ui/button"
+import { Button } from "{{primitives}}/button"
 
 export function PageNotFound() {
   return (

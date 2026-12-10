@@ -1,6 +1,6 @@
 ---
 name: setup-frontend-rules
-description: Set up frontend Rule docs (project structure and conventions) for a Vite + React + shadcn project.
+description: Set up a Vite + React + shadcn project's frontend conventions - writes the Rule docs, the Biome config, the Scaffold files and a Violation report for existing code.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Write Rule docs into `docs/agents/frontend/` of the current project, filled in for its choices, and point the agent instructions file at them. Rule docs say how code must look. Each one comes from a file in `templates/rules/` next to this SKILL.md.
 
-Work through the steps in order. Write nothing to the project until the drafts in step 5 are approved.
+Work through the steps in order, one at a time. Steps 1 to 5 only read and draft: write to the project only after the user approves the drafts in step 5. Then write in this order: Rule docs (6), `biome.json` (7), Scaffold files (8), pointer (9), `setup.json` (10), Violation report (11). Write the Scaffold files only once step 7 is done, so the Biome baseline in step 7 is taken without them.
 
 ## 1. Explore and detect
 
@@ -24,6 +24,7 @@ Read the project and record a detected value for each item below. Leave an item 
 | `appRoot` | Folder holding the frontend's `vite.config.*`, relative to the repo root (`.` for a single app) |
 | `apps` | Every folder holding a `vite.config.*` (such as `apps/web`); in package mode each one is an `<app>` in [reference/scaffold.md](reference/scaffold.md) |
 | `scope` | The npm scope shared by the workspace package names (`@acme` from `@acme/ui`) |
+| `primitivesPath` | In-app only: `aliases.ui` in `components.json` at `appRoot`. With no `components.json`, the folder holding the shadcn Primitives, as in [reference/scaffold.md](reference/scaffold.md) |
 
 If `docs/agents/frontend/setup.json` exists, this is a re-run. Load its answers and ask only the questions it has no answer for. Also record the version in the stamp line of each Rule doc already in `docs/agents/frontend/`.
 
@@ -42,19 +43,20 @@ Ask one question at a time, in this order. Offer the detected value as the defau
 7. `reducedMotion`: `yes` or `no`.
 8. `appRoot` when `placement=in-app`, or `scope` (npm scope such as `@acme`) when `placement=package-per-feature`.
 9. `e2eBaseUrl`: the URL of the seeded e2e test environment, such as `http://localhost:5173`.
-10. `pointerFile`, only when the repo root has neither `CLAUDE.md` nor `AGENTS.md`: which of the two to create. Otherwise take `CLAUDE.md` if it exists, else `AGENTS.md`, without asking.
+10. `primitivesPath`, only in-app when there is no `components.json`: the import path of the shadcn Primitives, with the detected folder as the default (see [reference/scaffold.md](reference/scaffold.md)).
+11. `pointerFile`, only when the repo root has neither `CLAUDE.md` nor `AGENTS.md`: which of the two to create. Otherwise take `CLAUDE.md` if it exists, else `AGENTS.md`, without asking.
 
 Take `polymorphism` from detection without asking. If it was not detected, use `asChild`.
 
 Locked Concerns get no question: TanStack Router, TanStack Query, axios, TanStack Form, Tailwind with `cn()` and CVA, shadcn/ui, Zustand, React Compiler, Vitest, React Testing Library, MSW, Playwright and Biome.
 
-Done when: every question has an answer, and `polymorphism` and `pointerFile` are set.
+Done when: every question has an answer, and `polymorphism`, `pointerFile` and (in-app) `primitivesPath` are set.
 
 ## 3. Preflight
 
-Run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema`, `msw2`, `msw3` and `vitestProjects`, and lists missing dependencies.
+Run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema`, `msw` and `vitestProjects`, and lists missing dependencies.
 
-Done when: every Preflight flag is `yes` or `no` and every missing dependency is listed.
+Done when: every Preflight flag has a value from [reference/setup-answers.md](reference/setup-answers.md) and every missing dependency is listed.
 
 ## 4. Render
 
@@ -100,11 +102,13 @@ Done when: each approved doc exists on disk and a search of the folder for `{{` 
 
 Write or merge the approved `biome.json`, then prove its rules work, both as in [reference/biome.md](reference/biome.md).
 
+Write no Scaffold file before this step is done.
+
 Done when: Biome fails on the planted cross-Feature and `axios` imports, the probe files are gone, and Biome reports only the baseline diagnostics.
 
 ## 8. Write Scaffold files
 
-Write each approved Scaffold file that does not exist yet and add the `.gitignore` line, as in [reference/scaffold.md](reference/scaffold.md). Never change an existing Scaffold file, on a first run or a re-run.
+Start only after step 7 is done. Write each approved Scaffold file that does not exist yet and add the `.gitignore` line, as in [reference/scaffold.md](reference/scaffold.md). Leave every existing file exactly as it is, on a first run or a re-run.
 
 Done when: each approved Scaffold file exists, and every file that existed before is unchanged.
 
@@ -133,55 +137,27 @@ Done when: `pointerFile` has exactly one `## Frontend rules` section listing eve
 
 ## 10. Write the Setup answers
 
-Write `docs/agents/frontend/setup.json` next to the Rule docs:
-
-```json
-{
-  "answers": {
-    "topology": "single-frontend",
-    "placement": "in-app",
-    "schemaLib": "zod",
-    "packageManager": "bun",
-    "iconLib": "lucide-react",
-    "responsive": "mobile-first",
-    "reducedMotion": "yes",
-    "polymorphism": "render",
-    "appRoot": ".",
-    "e2eBaseUrl": "http://localhost:5173"
-  },
-  "preflight": {
-    "queryClientQuery": "yes",
-    "react19": "yes",
-    "valibotStandardSchema": "yes",
-    "msw2": "yes",
-    "msw3": "yes",
-    "vitestProjects": "yes"
-  },
-  "templates": {
-    "project-structure": 1,
-    "project-standards": 1,
-    "api-layer": 1,
-    "state": 1,
-    "forms": 1,
-    "components-styling": 1,
-    "error-handling": 1,
-    "testing": 1
-  }
-}
-```
-
-Use `scope` instead of `appRoot` in package mode. `templates` maps each written doc's topic to the version in its stamp. On a re-run, keep the existing answers, add the new ones, and keep the old version for each doc left alone or declined.
+Write `docs/agents/frontend/setup.json` next to the Rule docs, with the keys and shape in [reference/setup-answers.md](reference/setup-answers.md). On a re-run, keep the existing answers, add the new ones, and keep the old version for each doc left alone or declined.
 
 Done when: `setup.json` holds every answer, every Preflight flag and one version per written doc.
 
 ## 11. Violation report
 
-When the project already has source files (anything under the source root besides what shadcn and Vite create), build the Violation report as in [reference/violations.md](reference/violations.md). It writes only `docs/agents/frontend/violations.md`, replacing any old one, and changes no code.
+When the project already has source files (anything under the source root besides what shadcn and Vite create, and besides files stamped `frontend-rules:` by an earlier run), build the Violation report as in [reference/violations.md](reference/violations.md). It writes only `docs/agents/frontend/violations.md`, replacing any old one, and changes no code.
 
 Done when: `violations.md` lists every Biome finding and grep match grouped by Rule doc, plus Biome conflicts, skipped Scaffold files and missing dependencies, and the source checksums match apart from Scaffold files written this run.
 
 ## 12. Summary
 
-Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, the Scaffold files created and skipped, any missing dependencies with their install command, any missing Primitives with their `shadcn add` command, the Vitest `test` block if `vite.config.*` lacks it, in package mode the per-package installs, `exports` entries and Vitest configs from [reference/scaffold.md](reference/scaffold.md), and the defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`. If a Violation report was written, add its path and the finding count per Rule doc.
+Post the summary as a bullet list, one bullet per item that applies:
+
+- Files written or edited, and items the user dropped.
+- Every Biome conflict, and the baseline count by rule.
+- Scaffold files created and skipped.
+- Missing dependencies, with their install command (in package mode, one per package).
+- Missing Primitives, with their `shadcn add` command.
+- Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists (the Vitest `test` block, and in package mode the `exports` entries, workspace globs and Vitest configs), named by file with the text to paste.
+- The defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`.
+- The Violation report path and its finding count per Rule doc, if one was written.
 
 Done when: the summary is posted.

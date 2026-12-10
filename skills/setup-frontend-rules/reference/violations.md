@@ -1,12 +1,14 @@
 # Violation report
 
-How to list every place an existing project breaks its Rule docs. This step only reads. Never edit, format or fix a source file, and never run Biome with `--write`, `--fix` or `check`.
+How to list every place an existing project breaks its Rule docs. This step only reads: run Biome as `biome lint` without `--write` or `--fix` (not `check`), and leave every source file unedited and unformatted.
 
 `S` is the source root: `src` when `appRoot` is `.`, else `<appRoot>/src`. In package mode, check `apps/*/src` and `packages/*/src` (and `packages/features/*/src`) instead. Paths in the report are relative to the repo root.
 
+Scaffold files from an earlier run are not the user's code. On a re-run, leave out every file whose line 1 holds a `frontend-rules:` stamp from the Biome findings and the grep checks; Scaffold files written this run are still checked.
+
 ## 1. Biome findings
 
-Run `biome lint --reporter=json` from the config folder `C` (see [biome.md](biome.md)) on each source root, after the probe folders are gone. Keep every diagnostic: file, line, category. Map the category to a Rule doc:
+Run `biome lint --reporter=json` from the config folder `C` (see [biome.md](biome.md)) on each source root, after the probe folders are gone. Keep every diagnostic: file, line, category. A file-level diagnostic with no line (such as `useFilenamingConvention`) gets line 1. Map the category to a Rule doc:
 
 | Category | Rule doc |
 |---|---|
@@ -49,7 +51,7 @@ Biome can't see these. Search every `.ts` and `.tsx` file under the source roots
 | project-standards | `^\s*(export\s+)?(const\s+)?enum\s` | | `enum` |
 | project-standards | `React\.FC\b\|:\s*FC<` | | `React.FC` |
 | project-standards | `:\s*any\b\|<any>\|as any\b` | | `any` |
-| project-standards | `\bas\s+(?!const\b)[A-Za-z]` with no comment on the line above | | `as` cast |
+| project-standards | `\bas\s+(?!const\b)[A-Za-z]` with no comment on the line above, outside the braces of an `import { }` or `export { }` list (`a as b` there is a rename) | | `as` cast |
 | project-standards | `[\w\)\]]!\.\|[\w\)\]]!\)\|[\w\)\]]!;` | | non-null assertion |
 | project-standards | `export\s+\*\s+from` | | `export *` |
 | project-standards | `\b(TODO\|FIXME)\b` | | `TODO` comment |
@@ -64,7 +66,7 @@ Biome can't see these. Search every `.ts` and `.tsx` file under the source roots
 | testing | `renderHook\(` | `S/hooks/` | `renderHook` on a non-Shared hook |
 | testing | `waitForTimeout\(` | | `waitForTimeout` in e2e |
 
-Before reporting a grep match, read the line. Drop it only when it is plainly not code (inside a string or comment that isn't a `TODO`, or a word match in a name). When in doubt, report it.
+Before reporting a grep match, read the line. Report it unless it is plainly not code (inside a string or comment that isn't a `TODO`, or a word match in a name). When in doubt, report it.
 
 ## 3. Write violations.md
 

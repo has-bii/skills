@@ -3,8 +3,8 @@ import { useStore } from "@tanstack/react-form"
 import type { ComponentProps } from "react"
 import { errorText } from "{{ui}}/components/form/error-text"
 import { useFieldContext, useFormContext } from "{{ui}}/components/form/form-hook"
-import { Field, FieldDescription, FieldError, FieldLabel } from "{{ui}}/components/ui/field"
-import { Input } from "{{ui}}/components/ui/input"
+import { Field, FieldDescription, FieldError, FieldLabel } from "{{primitives}}/field"
+import { Input } from "{{primitives}}/input"
 
 type TextFieldProps = Omit<ComponentProps<typeof Input>, "name" | "value" | "onChange" | "onBlur"> & {
   label?: string

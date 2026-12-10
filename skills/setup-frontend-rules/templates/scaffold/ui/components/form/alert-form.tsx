@@ -1,7 +1,7 @@
 // frontend-rules: alert-form v1
 import { useStore } from "@tanstack/react-form"
 import { useFormContext } from "{{ui}}/components/form/form-hook"
-import { Alert, AlertDescription, AlertTitle } from "{{ui}}/components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "{{primitives}}/alert"
 
 type FormLevelError = {
   title: string
