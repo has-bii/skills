@@ -20,7 +20,7 @@ Block form:
 Inline form: `text<!-- if key=value -->, extra<!-- end -->.`
 
 - Keys are the Setup answers and Preflight flags listed in [setup-answers.md](setup-answers.md). Blocks are never nested.
-- `value` may list alternatives with commas: `<!-- if msw=2,3 -->` keeps the block when `msw` is `2` or `3`.
+- `value` may list alternatives with commas: `<!-- if packageManager=pnpm,bun -->` keeps the block when `packageManager` is `pnpm` or `bun`.
 - When `key` equals `value` (or one of its alternatives), keep the content and delete only the two marker lines (or the two inline markers).
 - Otherwise delete the markers and everything between them.
 - A dropped block leaves no extra blank line: collapse runs of 2+ blank lines outside code fences to one.

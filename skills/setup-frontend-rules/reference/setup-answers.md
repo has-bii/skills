@@ -6,7 +6,7 @@
 
 | Section | Key | Values | Set in |
 |---|---|---|---|
-| `answers` | `topology` | `single-frontend`, `several-frontends`, `backend-one-frontend`, `backend-several-frontends` | Ask |
+| `answers` | `topology` | `single-frontend`, `several-frontends` | Ask |
 | `answers` | `placement` | `in-app`, `package-per-feature` | Ask |
 | `answers` | `schemaLib` | `zod`, `valibot` | Ask |
 | `answers` | `packageManager` | `bun`, `pnpm`, `npm`, `yarn` | Ask |
@@ -21,7 +21,6 @@
 | `preflight` | `queryClientQuery` | `yes`, `no` | [preflight.md](preflight.md) |
 | `preflight` | `react19` | `yes`, `no` | [preflight.md](preflight.md) |
 | `preflight` | `valibotStandardSchema` | `yes`, `no` | [preflight.md](preflight.md) |
-| `preflight` | `msw` | `1`, `2`, `3` | [preflight.md](preflight.md) |
 | `preflight` | `vitestProjects` | `yes`, `no` | [preflight.md](preflight.md) |
 | `templates` | one key per written Rule doc topic | the version in its stamp | Write Rule docs |
 
@@ -46,7 +45,6 @@
     "queryClientQuery": "yes",
     "react19": "yes",
     "valibotStandardSchema": "yes",
-    "msw": "3",
     "vitestProjects": "yes"
   },
   "templates": {
@@ -64,4 +62,4 @@
 
 ## Re-runs
 
-Keep the existing answers and add the new ones. Keep the old version for each doc left alone or declined. Write `msw` in place of the older `msw2` and `msw3` keys: `msw3: yes` is `3`, else `msw2: yes` is `2`, else `1`.
+Keep the existing answers and add the new ones. Keep the old version for each doc left alone or declined. Drop any stored `msw`, `msw2` or `msw3` key. Write `topology` in place of the older backend values: `backend-one-frontend` is `single-frontend` and `backend-several-frontends` is `several-frontends`.

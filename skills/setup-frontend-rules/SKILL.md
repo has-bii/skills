@@ -16,7 +16,7 @@ Read the project and record a detected value for each item below. Leave an item 
 
 | Item | Where to look |
 |---|---|
-| `topology` | Workspaces in root `package.json` or `pnpm-workspace.yaml`, number of apps with a `vite.config.*`, a backend folder or server package. Values: `single-frontend`, `several-frontends`, `backend-one-frontend`, `backend-several-frontends` |
+| `topology` | Workspaces in root `package.json` or `pnpm-workspace.yaml`, number of apps with a `vite.config.*`. Values: `single-frontend`, `several-frontends` |
 | `packageManager` | Lockfile: `bun.lock`/`bun.lockb` is `bun`, `pnpm-lock.yaml` is `pnpm`, `package-lock.json` is `npm`, `yarn.lock` is `yarn` |
 | `schemaLib` | `zod` or `valibot` in `package.json` dependencies |
 | `iconLib` | `iconLibrary` in `components.json` mapped to its package (`lucide` is `lucide-react`, `tabler` is `@tabler/icons-react`), else `lucide-react` or `@tabler/icons-react` in dependencies |
@@ -36,7 +36,7 @@ Ask one question at a time, in this order. Offer the detected value as the defau
 
 When an answer contradicts a detected value (such as `pnpm` with a `bun.lock`, or a several-frontends topology when only one app was found), say so once, naming the evidence, and ask the user to confirm. Take the confirmed answer without asking again.
 
-1. `topology`: one of the four values above.
+1. `topology`: `single-frontend` or `several-frontends`.
 2. `placement`: `in-app` or `package-per-feature`. Suggest `package-per-feature` when the repo already has `packages/features/*` or the topology has several frontends, else `in-app`. The user may override it.
 3. `schemaLib`: `zod` or `valibot`.
 4. `packageManager`: `bun`, `pnpm`, `npm` or `yarn`.
@@ -56,7 +56,7 @@ Done when: every question has an answer, every contradiction with a detected val
 
 ## 3. Preflight
 
-Run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema`, `msw` and `vitestProjects`, and lists missing dependencies.
+Run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema` and `vitestProjects`, and lists missing dependencies.
 
 Done when: every Preflight flag has a value from [reference/setup-answers.md](reference/setup-answers.md) and every missing dependency is listed.
 
@@ -160,7 +160,7 @@ Post the summary as a bullet list, one bullet per item that applies:
 - Missing Primitives, with their `shadcn add` command.
 - Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists (the Vitest `test` block or its `setupFiles` entry, and in package mode the `exports` entries, workspace globs, Vitest configs, `@/features/*` tsconfig `paths` and `resolve.tsconfigPaths`), named by file with the text to paste.
 - Re-run setup after adding a Feature, so it gets its Boundary override.
-- The defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`.
+- The entry-file line and the scaffold defaults to adjust, as [reference/scaffold.md](reference/scaffold.md) lists them.
 - The Violation report path and its finding count per Rule doc, if one was written.
 
 Done when: the summary is posted.
