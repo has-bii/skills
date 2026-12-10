@@ -34,7 +34,7 @@ _Avoid_: shell, host
 
 **Error surface**: The place on screen where a failed action shows its error: the form's alert, an inline alert in an open dialog, or the route's error page. An action with no Error surface reports its error with a toast.
 
-**Scaffold file**: A Shared-layer source file the Setup skill writes because a Rule doc depends on it (the Form kit, the error helpers, test utilities). Setup only creates a Scaffold file when it's missing and never overwrites one.
+**Scaffold file**: A file the Setup skill writes because a Rule doc depends on it: Shared-layer source (the Form kit, the error helpers, test utilities) or the per-package config that makes the Rule docs hold (each package's tsconfig and test config, the workspace task runner config). Setup only creates a Scaffold file when it's missing and never overwrites one.
 
 **Setup answers**: The saved record of everything the Setup skill asked, detected and rendered for a project. A re-run reads it so only new questions get asked.
 
