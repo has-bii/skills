@@ -28,3 +28,5 @@ _Avoid_: shell, host
 **UI effect**: What one particular screen does after a mutation: toast, navigate, reset a form, close a dialog. It belongs to the call site, not the mutation.
 
 **Form kit**: The Shared set of field and form components that every form is built from. Feature forms use the kit and never wire Primitives into a form by hand.
+
+**Error surface**: The place on screen where a failed action shows its error: the form's alert, an inline alert in an open dialog, or the route's error page. An action with no Error surface reports its error with a toast.
