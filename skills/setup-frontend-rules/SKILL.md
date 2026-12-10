@@ -84,7 +84,7 @@ List every file you will write or edit:
 - the `.gitignore` line for `e2e/.auth/`
 - `pointerFile`, with the pointer section from step 9
 
-On a re-run, list only new and out-of-date Rule docs. Show each out-of-date doc as its diff and ask for approval one doc at a time, since approving overwrites the user's local edits in it.
+On a re-run, the Rule doc entries cover only new and out-of-date docs; every other entry stays. Show each out-of-date doc as its diff and ask for approval one doc at a time, since approving overwrites the user's local edits in it.
 
 Let the user edit or drop items, then apply their changes.
 
