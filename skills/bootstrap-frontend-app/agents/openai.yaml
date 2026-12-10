@@ -1,0 +1,5 @@
+interface:
+  display_name: "Bootstrap frontend app"
+  short_description: "Create a TanStack Router + shadcn app in a repo with no frontend"
+policy:
+  allow_implicit_invocation: false

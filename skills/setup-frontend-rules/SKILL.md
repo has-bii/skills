@@ -12,6 +12,8 @@ Work through the steps in order, one at a time. Steps 1 to 5 only read and draft
 
 ## 1. Explore and detect
 
+First search the repo, skipping `node_modules`, for `vite.config.*`. If none exists, stop: tell the user there is no frontend app yet, and to run `/bootstrap-frontend-app` first and then this skill again.
+
 Read the project and record a detected value for each item below. Leave an item empty when nothing tells you.
 
 | Item | Where to look |

@@ -5,7 +5,10 @@ _Avoid_: rule skill, guide
 
 **Rule template**: The source text a Rule doc is generated from. It lives inside the Setup skill and contains a section for each Concern option.
 
-**Setup skill**: The one skill a user runs by hand per project (agents never start it on their own). It asks about each open Concern, writes the Rule docs and lint config, and adds a pointer in AGENTS.md/CLAUDE.md. Re-running it updates Rule docs that have fallen behind.
+**Setup skill**: A skill a user runs by hand per project (agents never start it on their own). It asks about each open Concern, writes the Rule docs and lint config, and adds a pointer in AGENTS.md/CLAUDE.md. Re-running it updates Rule docs that have fallen behind. It needs an existing frontend app; with none, it stops and points to the Bootstrap skill.
+
+**Bootstrap skill**: A skill a user runs by hand, before the Setup skill, to create a frontend project in a repo that has no frontend app yet. It uses the official tools' own CLIs (workspace, router app, UI kit) and saves its answers for the Setup skill to reuse.
+_Avoid_: scaffold (that word means Scaffold file)
 
 **Concern**: One technical decision area that has a library choice (forms, schema validation, client state, package manager…). A Concern is either *locked* (one option, no question) or *open* (setup asks). An open Concern's answer may be *detected* from the project and offered as the default.
 
