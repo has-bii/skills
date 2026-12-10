@@ -19,6 +19,7 @@ For each package in the table and in the missing-dependency lists, in the app ro
 | `react19` | `react` >= 19.0.0 | `no` (context uses `.Provider`) | `yes` |
 | `valibotStandardSchema` | `schemaLib` is `zod`, or all of: `valibot` >= 1.0.0, `@tanstack/react-router` >= 1.85.0, `@tanstack/react-form` >= 1.0.0 | `no` (Valibot goes through the TanStack adapters) | `yes` |
 | `msw2` | `msw` >= 2.0.0 | `no` (MSW v1 `rest` handlers) | `yes` |
+| `msw3` | `msw` >= 3.0.0 | `no` (`onUnhandledRequest` instead of `onUnhandledFrame`) | `yes` |
 | `vitestProjects` | `vitest` >= 3.2.0 | `no` (`/// <reference types="vitest" />`) | `yes` |
 
 - A package that is not installed counts as `yes`: the missing-dependency install command gets the current version, which meets every threshold.
@@ -37,4 +38,4 @@ Install nothing yourself.
 
 ## 4. Record
 
-Store the flags with the Setup answers under `preflight` in `setup.json`, for example `"preflight": { "queryClientQuery": "yes", "react19": "yes", "valibotStandardSchema": "yes", "msw2": "yes", "vitestProjects": "yes" }`. Run Preflight again on every re-run; versions change.
+Store the flags with the Setup answers under `preflight` in `setup.json`, for example `"preflight": { "queryClientQuery": "yes", "react19": "yes", "valibotStandardSchema": "yes", "msw2": "yes", "msw3": "yes", "vitestProjects": "yes" }`. Run Preflight again on every re-run; versions change.

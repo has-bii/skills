@@ -45,7 +45,7 @@ Take `polymorphism` from detection without asking. If it was not detected, use `
 
 Locked Concerns get no question: TanStack Router, TanStack Query, axios, TanStack Form, Tailwind with `cn()` and CVA, shadcn/ui, Zustand, React Compiler, Vitest, React Testing Library, MSW, Playwright and Biome.
 
-Then run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema`, `msw2` and `vitestProjects`, and lists missing dependencies.
+Then run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema`, `msw2`, `msw3` and `vitestProjects`, and lists missing dependencies.
 
 Done when: every question has an answer, `polymorphism` is set, and every Preflight flag is `yes` or `no`.
 
@@ -69,7 +69,7 @@ Build `biome.json` as in [reference/biome.md](reference/biome.md) without writin
 
 Render the Scaffold files as in [reference/scaffold.md](reference/scaffold.md) without writing them yet, and sort them into created and skipped.
 
-List every file you will write or edit: each Rule doc, `setup.json`, `violations.md` for an existing project, `biome.json` (the full file if new, else the diff and every conflict), each Scaffold file to create, each skipped Scaffold file, and the pointer file. Show each rendered Rule doc and the pointer section. On a re-run, list only new and out-of-date docs; for each out-of-date doc show its diff instead of the full render and ask for approval one doc at a time, since approving overwrites the user's local edits in it. Let the user edit or drop items, then apply their changes.
+List every file you will write or edit: each Rule doc, `setup.json`, `violations.md` for an existing project, `biome.json` (the full file if new, else the diff and every conflict), each Scaffold file to create, each skipped Scaffold file, the `.gitignore` line for `e2e/.auth/`, and the pointer file. Show each rendered Rule doc and the pointer section. On a re-run, list only new and out-of-date docs; for each out-of-date doc show its diff instead of the full render and ask for approval one doc at a time, since approving overwrites the user's local edits in it. Scaffold files that already exist are never shown as diffs and never rewritten on a re-run, whatever their stamp; list them as skipped. Let the user edit or drop items, then apply their changes.
 
 Done when: the user has approved the list.
 
@@ -87,7 +87,7 @@ Done when: Biome fails on the planted cross-Feature and `axios` imports, the pro
 
 ## 5c. Write Scaffold files
 
-Write each approved Scaffold file that does not exist yet, as in [reference/scaffold.md](reference/scaffold.md). Never change an existing file.
+Write each approved Scaffold file that does not exist yet and add the `.gitignore` line, as in [reference/scaffold.md](reference/scaffold.md). Never change an existing Scaffold file, on a first run or a re-run.
 
 Done when: each approved Scaffold file exists, and every file that existed before is unchanged.
 
@@ -137,6 +137,7 @@ Write `docs/agents/frontend/setup.json` next to the Rule docs:
     "react19": "yes",
     "valibotStandardSchema": "yes",
     "msw2": "yes",
+    "msw3": "yes",
     "vitestProjects": "yes"
   },
   "templates": {
@@ -164,6 +165,6 @@ Done when: `violations.md` lists every Biome finding and grep match grouped by R
 
 ## 8. Summary
 
-Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, the Scaffold files created and skipped, any missing dependencies with their install command, and any missing Primitives with their `shadcn add` command. If a Violation report was written, add its path and the finding count per Rule doc.
+Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, the Scaffold files created and skipped, any missing dependencies with their install command, any missing Primitives with their `shadcn add` command, the Vitest `test` block if `vite.config.*` lacks it, and the defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`. If a Violation report was written, add its path and the finding count per Rule doc.
 
 Done when: the summary is posted.

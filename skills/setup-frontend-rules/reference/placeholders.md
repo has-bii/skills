@@ -19,7 +19,7 @@ Block form:
 
 Inline form: `text<!-- if key=value -->, extra<!-- end -->.`
 
-- Keys are Setup answers (`placement`, `topology`, `schemaLib`, `packageManager`, `iconLib`, `responsive`, `reducedMotion`, `polymorphism`) and Preflight flags (`queryClientQuery`, `react19`, `valibotStandardSchema`, `msw2`, `vitestProjects`, each `yes` or `no`). Blocks are never nested.
+- Keys are Setup answers (`placement`, `topology`, `schemaLib`, `packageManager`, `iconLib`, `responsive`, `reducedMotion`, `polymorphism`) and Preflight flags (`queryClientQuery`, `react19`, `valibotStandardSchema`, `msw2`, `msw3`, `vitestProjects`, each `yes` or `no`). Blocks are never nested.
 - When `key` equals `value`, keep the content and delete only the two marker lines (or the two inline markers).
 - Otherwise delete the markers and everything between them.
 - A dropped block leaves no extra blank line: collapse runs of 2+ blank lines outside code fences to one.

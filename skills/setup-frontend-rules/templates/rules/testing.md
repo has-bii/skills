@@ -49,7 +49,12 @@ import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { server } from '@/testing/server'
 
+<!-- if msw3=yes -->
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
+<!-- end -->
+<!-- if msw3=no -->
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+<!-- end -->
 afterEach(() => {
   cleanup()
   server.resetHandlers()
