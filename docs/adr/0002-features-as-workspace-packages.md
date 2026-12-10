@@ -6,6 +6,8 @@ We didn't choose a single `packages/features` package, because it pays the monor
 
 ## Consequences
 
+> The import-path consequences below (`@/` only inside apps, imports by package name, the workspace as the boundary check) are superseded by ADR 0004.
+
 - The project-structure Rule template has two variants. The other Rule docs talk about Feature, Shared layer, and App layer, never paths.
 - `@/` only works inside apps. Packages import by package name through subpath `exports`, and are source-only (no build step) under Turborepo.
 - bun hoists dependencies, so Biome also bans `@<scope>/feature-*` inside feature packages.

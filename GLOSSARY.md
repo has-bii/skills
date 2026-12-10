@@ -13,6 +13,9 @@ _Avoid_: rule skill, guide
 
 **Feature**: A self-contained unit of domain code (a folder in the app, or a package in a monorepo). A Feature never imports from another Feature; code that several Features need lives in the Shared layer, and only the App layer combines Features.
 
+**Boundary override**: A lint rule that applies to one Feature's code and lists what it may not import. Each Feature has exactly one.
+_Avoid_: per-Feature override
+
 **Shared layer**: Domain-free code that any Feature or app may use: Primitives, shared components, hooks, helpers, field schemas, types. It never imports Features or the App layer.
 _Avoid_: common, utils
 
