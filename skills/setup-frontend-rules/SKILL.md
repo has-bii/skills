@@ -23,7 +23,7 @@ Read the project and record a detected value for each item below. Leave an item 
 | `polymorphism` | shadcn base: `@base-ui/react` in dependencies or a `base-*` style in `components.json` is `render`; `@radix-ui/*` or `radix-ui` is `asChild` |
 | `appRoot` | Folder holding the frontend's `vite.config.*`, relative to the repo root (`.` for a single app) |
 
-If `docs/agents/frontend/setup.json` exists, load its answers and ask only the questions it has no answer for.
+If `docs/agents/frontend/setup.json` exists, this is a re-run. Load its answers and ask only the questions it has no answer for. Also record the version in the stamp line of each Rule doc already in `docs/agents/frontend/`.
 
 Done when: every item has a detected value or is marked empty.
 
@@ -53,7 +53,13 @@ Done when: every question has an answer, `polymorphism` is set, and every Prefli
 
 Render each of the eight templates in `templates/rules/` with the answers and Preflight flags, following [reference/placeholders.md](reference/placeholders.md). The output file name is the template file name, placed in `docs/agents/frontend/` at the repo root.
 
-Done when: every rendered doc starts with its `<!-- frontend-rules: <topic> v<N> -->` stamp and contains no `{{`, no `<!-- if` and no `<!-- end -->`.
+On a re-run, sort each rendered doc by comparing the stamp version of the existing doc with the template's stamp version:
+
+- **New**: no doc on disk. Treat it as on a first run.
+- **Out of date**: the existing stamp is below the template's. Build the unified diff from the current file to the new render.
+- **Up to date**: the existing stamp is equal or higher. Leave the doc alone and show nothing for it, even if it has local edits.
+
+Done when: every rendered doc starts with its `<!-- frontend-rules: <topic> v<N> -->` stamp and contains no `{{`, no `<!-- if` and no `<!-- end -->`, and on a re-run every doc is sorted as new, out of date or up to date.
 
 ## 4. Show drafts and confirm
 
@@ -63,13 +69,13 @@ Build `biome.json` as in [reference/biome.md](reference/biome.md) without writin
 
 Render the Scaffold files as in [reference/scaffold.md](reference/scaffold.md) without writing them yet, and sort them into created and skipped.
 
-List every file you will write or edit: each Rule doc, `setup.json`, `biome.json` (the full file if new, else the diff and every conflict), each Scaffold file to create, each skipped Scaffold file, and the pointer file. Show each rendered Rule doc and the pointer section. Let the user edit or drop items, then apply their changes.
+List every file you will write or edit: each Rule doc, `setup.json`, `violations.md` for an existing project, `biome.json` (the full file if new, else the diff and every conflict), each Scaffold file to create, each skipped Scaffold file, and the pointer file. Show each rendered Rule doc and the pointer section. On a re-run, list only new and out-of-date docs; for each out-of-date doc show its diff instead of the full render and ask for approval one doc at a time, since approving overwrites the user's local edits in it. Let the user edit or drop items, then apply their changes.
 
 Done when: the user has approved the list.
 
 ## 5. Write Rule docs
 
-Write each approved Rule doc to `docs/agents/frontend/` at the repo root.
+Write each approved Rule doc to `docs/agents/frontend/` at the repo root. On a re-run, write only approved new and out-of-date docs; keep every other doc byte for byte.
 
 Done when: each approved doc exists on disk and a search of the folder for `{{` and `<!-- if` finds nothing.
 
@@ -104,7 +110,7 @@ Before writing frontend code, read the relevant Rule doc in `docs/agents/fronten
 - `docs/agents/frontend/testing.md`: before writing or changing tests.
 ```
 
-Keep one line per written Rule doc and drop lines for docs the user dropped. Use the path relative to the pointer file.
+Keep one line per Rule doc in `docs/agents/frontend/` (on a re-run this includes docs left alone) and drop lines for docs the user dropped. Use the path relative to the pointer file.
 
 Done when: the pointer file has exactly one `## Frontend rules` section listing every written doc.
 
@@ -146,12 +152,18 @@ Write `docs/agents/frontend/setup.json` next to the Rule docs:
 }
 ```
 
-Use `scope` instead of `appRoot` in package mode. `templates` maps each written doc's topic to the version in its stamp.
+Use `scope` instead of `appRoot` in package mode. `templates` maps each written doc's topic to the version in its stamp. On a re-run, keep the existing answers, add the new ones, and keep the old version for each doc left alone or declined.
 
 Done when: `setup.json` holds every answer, every Preflight flag and one version per written doc.
 
+## 7b. Violation report
+
+When the project already has source files (anything under the source root besides what shadcn and Vite create), build the Violation report as in [reference/violations.md](reference/violations.md). It writes only `docs/agents/frontend/violations.md`, replacing any old one, and changes no code.
+
+Done when: `violations.md` lists every Biome finding and grep match grouped by Rule doc, plus Biome conflicts, skipped Scaffold files and missing dependencies, and the source checksums match apart from Scaffold files written this run.
+
 ## 8. Summary
 
-Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, the Scaffold files created and skipped, any missing dependencies with their install command, and any missing Primitives with their `shadcn add` command.
+Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, the Scaffold files created and skipped, any missing dependencies with their install command, and any missing Primitives with their `shadcn add` command. If a Violation report was written, add its path and the finding count per Rule doc.
 
 Done when: the summary is posted.
