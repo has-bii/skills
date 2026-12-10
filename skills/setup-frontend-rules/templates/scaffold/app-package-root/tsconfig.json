@@ -3,7 +3,7 @@
   "extends": "{{scope}}/config-typescript/tsconfig.base.json",
   "compilerOptions": {
     "types": ["vite/client", "@testing-library/jest-dom/vitest"],
-    "paths": { "@/*": ["./src/*"], "@/features/*": ["../../packages/features/*/src/*"] }
+    "paths": { "@/*": ["./src/*"], "@/features/*": ["../../packages/features/*"] }
   },
   "include": ["src"]
 }

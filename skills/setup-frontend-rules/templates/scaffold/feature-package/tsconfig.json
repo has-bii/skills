@@ -2,5 +2,5 @@
 {
   "extends": "{{scope}}/config-typescript/tsconfig.base.json",
   "compilerOptions": { "types": ["vite/client", "@testing-library/jest-dom/vitest"] },
-  "include": ["src"]
+  "include": ["."]
 }

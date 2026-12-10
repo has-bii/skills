@@ -99,7 +99,7 @@ Report every Config conflict to the user before writing, in step 5 of SKILL.md (
 After writing:
 
 1. Run `biome lint --reporter=json` from `C` on `S` (in package mode, on `apps` and `packages`) and keep the diagnostics as the baseline (category, file and line). Biome marks the JSON reporter experimental: if its output doesn't parse or has no `diagnostics` list with `category` and `location.path` on each entry, switch to the default reporter (run without `--reporter`) and read each diagnostic's header line, `<file>:<line>:<col> lint/<group>/<rule>`. Use the reporter chosen here for every later run. If JSON fails in a later run, switch to the default reporter and start again from this step, so no step compares JSON results with text ones.
-2. Plant two temporary Features. In-app: `C/S/features/zz-probe-a/probe.ts` and `C/S/features/zz-probe-b/probe.ts`. Package mode: `packages/features/zz-probe-a/src/probe.ts` and `packages/features/zz-probe-b/src/probe.ts`. Probe b holds `export const probeB = 1`. Probe a holds:
+2. Plant two temporary Features. In-app: `C/S/features/zz-probe-a/probe.ts` and `C/S/features/zz-probe-b/probe.ts`. Package mode: `packages/features/zz-probe-a/probe.ts` and `packages/features/zz-probe-b/probe.ts`. Probe b holds `export const probeB = 1`. Probe a holds:
 
    ```ts
    import axios from 'axios'

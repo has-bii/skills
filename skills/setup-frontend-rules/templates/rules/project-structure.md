@@ -1,4 +1,4 @@
-<!-- frontend-rules: project-structure v1 -->
+<!-- frontend-rules: project-structure v2 -->
 # Project structure
 
 Rules for where code lives and which code may import which. These describe how code must look, not how to work.
@@ -63,7 +63,7 @@ apps/
     e2e/          # Playwright tests for this app
 packages/
   features/
-    <name>/       # {{scope}}/feature-<name>       [Features]
+    <name>/       # {{scope}}/feature-<name>, code at the package root, no src/   [Features]
   ui/             # {{scope}}/ui: shadcn Primitives, shared components, cn()   [Shared]
   core/           # {{scope}}/core: hooks, lib, schemas/ (field schemas), types, testing/ (MSW server) [Shared]
   config-typescript/  # {{scope}}/config-typescript: shared tsconfig base
@@ -74,7 +74,7 @@ biome.json        # single root config with path overrides
 
 - The repo uses {{packageManager}} workspaces + Turborepo.
 - Packages ship source and have no build step. Shared packages (`{{scope}}/ui`, `{{scope}}/core`) are imported by package name through subpath `exports`, such as `{ "./*": "./src/*.ts" }` for core; `{{scope}}/ui` maps `./components/*` to `.tsx` and `./lib/*`, `./hooks/*` to `.ts`. Don't use array targets; Vite only tries the first.
-- Features are imported through the `@/features/*` path alias, never by package name. The shared `tsconfig.base.json` maps it to `packages/features/*/src/*`; an app's tsconfig repeats the mapping next to its own `@/*`, since `paths` don't merge, and Vite and Vitest resolve it with `resolve.tsconfigPaths: true`. Each Feature package still has a `package.json` named `{{scope}}/feature-<name>`, and each app lists the Features it uses as dependencies.
+- Features are imported through the `@/features/*` path alias, never by package name. The shared `tsconfig.base.json` maps it to `packages/features/*`; an app's tsconfig repeats the mapping next to its own `@/*`, since `paths` don't merge, and Vite and Vitest resolve it with `resolve.tsconfigPaths: true`. A Feature package has no `src/` folder: its code sits next to its `package.json`, because a TypeScript path target allows only one `*`. Each Feature package still has a `package.json` named `{{scope}}/feature-<name>`, and each app lists the Features it uses as dependencies.
 - An app's tsconfig also maps `@/*` to its own `src/*`. A package-per-feature app has no `src/features/` folder.
 - Dependency direction: `apps → features → ui, core`. A feature package never lists another `feature-*` package as a dependency. `ui` and `core` never depend on features.
 - Each package has its own `lint`, `test`, and `typecheck` scripts. Turborepo runs them.

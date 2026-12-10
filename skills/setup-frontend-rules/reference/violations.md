@@ -2,7 +2,7 @@
 
 How to list every place an existing project breaks its Rule docs. This step only reads: run Biome as `biome lint` without `--write` or `--fix` (not `check`), and leave every source file unedited and unformatted.
 
-`S` is the source root: `src` when `appRoot` is `.`, else `<appRoot>/src`. In package mode, check `apps/*/src` and `packages/*/src` (and `packages/features/*/src`) instead. Paths in the report are relative to the repo root.
+`S` is the source root: `src` when `appRoot` is `.`, else `<appRoot>/src`. In package mode, check `apps/*/src` and `packages/*/src` (and `packages/features/*`) instead. Paths in the report are relative to the repo root.
 
 Scaffold files from an earlier run are not the user's code. On a re-run, leave out every file whose line 1 holds a `frontend-rules:` stamp from the Biome findings and the grep checks; Scaffold files written this run are still checked.
 
