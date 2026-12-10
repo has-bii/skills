@@ -26,3 +26,5 @@ _Avoid_: shell, host
 **Data effect**: What a mutation does to cached server data once it succeeds: invalidating or updating queries. It belongs to the mutation itself and runs wherever the mutation is used.
 
 **UI effect**: What one particular screen does after a mutation: toast, navigate, reset a form, close a dialog. It belongs to the call site, not the mutation.
+
+**Form kit**: The Shared set of field and form components that every form is built from. Feature forms use the kit and never wire Primitives into a form by hand.
