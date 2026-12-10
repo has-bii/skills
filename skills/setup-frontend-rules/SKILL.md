@@ -34,6 +34,8 @@ Done when: every item has a detected value or is marked empty.
 
 Ask one question at a time, in this order. Offer the detected value as the default so the user can accept it in one word.
 
+When an answer contradicts a detected value (such as `pnpm` with a `bun.lock`, or a several-frontends topology when only one app was found), say so once, naming the evidence, and ask the user to confirm. Take the confirmed answer without asking again.
+
 1. `topology`: one of the four values above.
 2. `placement`: `in-app` or `package-per-feature`. Suggest `package-per-feature` when the repo already has `packages/features/*` or the topology has several frontends, else `in-app`. The user may override it.
 3. `schemaLib`: `zod` or `valibot`.
@@ -50,7 +52,7 @@ Take `polymorphism` from detection without asking. If it was not detected, use `
 
 Locked Concerns get no question: TanStack Router, TanStack Query, axios, TanStack Form, Tailwind with `cn()` and CVA, shadcn/ui, Zustand, React Compiler, Vitest, React Testing Library, MSW, Playwright and Biome.
 
-Done when: every question has an answer, and `polymorphism`, `pointerFile` and (in-app) `primitivesPath` are set.
+Done when: every question has an answer, every contradiction with a detected value is confirmed, and `polymorphism`, `pointerFile` and (in-app) `primitivesPath` are set.
 
 ## 3. Preflight
 
