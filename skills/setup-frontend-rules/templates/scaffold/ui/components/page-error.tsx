@@ -5,7 +5,8 @@ import { ChevronDownIcon, TriangleAlertIcon, WifiOffIcon } from "lucide-react"
 <!-- if iconLib=@tabler/icons-react -->
 import { IconAlertTriangle as TriangleAlertIcon, IconChevronDown as ChevronDownIcon, IconWifiOff as WifiOffIcon } from "@tabler/icons-react"
 <!-- end -->
-import { type ErrorComponentProps, Link, useRouter } from "@tanstack/react-router"
+import type { ErrorComponentProps } from "@tanstack/react-router"
+import { Link, useRouter } from "@tanstack/react-router"
 import { useState } from "react"
 import { Button } from "{{ui}}/components/ui/button"
 import { Spinner } from "{{ui}}/components/ui/spinner"
@@ -57,12 +58,12 @@ export function PageError({ error }: ErrorComponentProps) {
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6">
       <div className="flex w-full max-w-md flex-col items-center gap-4">
-        <div className="flex size-10 items-center justify-center rounded-md border bg-card text-muted-foreground">
+        <div className="bg-card text-muted-foreground flex size-10 items-center justify-center rounded-md border">
           {offline ? <WifiOffIcon className="size-4" /> : <TriangleAlertIcon className="size-4" />}
         </div>
         <div role="alert" className="flex w-full flex-col items-center gap-1.5 text-center">
-          <h1 className="text-balance text-lg">{title}</h1>
-          <p className="text-pretty text-muted-foreground">{message}</p>
+          <h1 className="text-lg text-balance">{title}</h1>
+          <p className="text-muted-foreground text-pretty">{message}</p>
         </div>
         <div className="flex gap-2">
           {canRetry && (
@@ -98,13 +99,13 @@ function ErrorDetails({ error }: ErrorDetailsProps) {
 
   return (
     <details className="group w-full">
-      <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm p-1 text-muted-foreground text-xs hover:text-foreground">
+      <summary className="text-muted-foreground hover:text-foreground mx-auto flex w-fit cursor-pointer list-none items-center gap-1 rounded-sm p-1 text-xs">
         Error details
         <ChevronDownIcon className="size-3 -rotate-90 group-open:rotate-0" />
       </summary>
-      <div className="mt-2 flex max-h-80 w-full flex-col gap-2 overflow-auto rounded-md border bg-popover p-3 font-mono text-xs">
+      <div className="bg-popover mt-2 flex max-h-80 w-full flex-col gap-2 overflow-auto rounded-md border p-3 font-mono text-xs">
         <p className="wrap-anywhere">{summary}</p>
-        {stack && <pre className="whitespace-pre text-muted-foreground">{stack}</pre>}
+        {stack && <pre className="text-muted-foreground whitespace-pre">{stack}</pre>}
       </div>
     </details>
   )

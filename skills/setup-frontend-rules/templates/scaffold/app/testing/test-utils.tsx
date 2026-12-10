@@ -1,15 +1,12 @@
 // frontend-rules: test-utils v1
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import {
-  type AnyRoute,
-  createMemoryHistory,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router"
+import type { AnyRoute } from "@tanstack/react-router"
+import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router"
 import { render } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { ReactElement, ReactNode } from "react"
-import { type Session, server, sessionHandler } from "{{shared}}/testing/server"
+import type { Session } from "{{shared}}/testing/server"
+import { server, sessionHandler } from "{{shared}}/testing/server"
 
 // The generated route tree, found by glob so this file works before the first route exists.
 const routeTreeModules = import.meta.glob<{ routeTree: AnyRoute }>("/src/routeTree.gen.ts", {

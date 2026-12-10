@@ -34,7 +34,7 @@ Done when: every item has a detected value or is marked empty.
 Ask one question at a time, in this order. Offer the detected value as the default so the user can accept it in one word.
 
 1. `topology`: one of the four values above.
-2. `placement`: `in-app` or `package-per-feature`. Suggest `in-app` for `single-frontend` and `backend-one-frontend`, `package-per-feature` otherwise. The user may override it.
+2. `placement`: `in-app` or `package-per-feature`. Suggest `package-per-feature` when the repo already has `packages/features/*` or the topology has several frontends, else `in-app`. The user may override it.
 3. `schemaLib`: `zod` or `valibot`.
 4. `packageManager`: `bun`, `pnpm`, `npm` or `yarn`.
 5. `iconLib`: `lucide-react`, `@tabler/icons-react` or another package name.

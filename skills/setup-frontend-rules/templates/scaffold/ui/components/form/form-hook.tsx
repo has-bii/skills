@@ -13,6 +13,8 @@ export const { fieldContext, formContext, useFieldContext, useFormContext } =
 export const { useAppForm } = createFormHook({
   fieldContext,
   formContext,
+  // biome-ignore lint/style/useNamingConvention: TanStack Form renders these as JSX, so they are PascalCase
   fieldComponents: { TextField, PasswordField, SelectField },
+  // biome-ignore lint/style/useNamingConvention: TanStack Form renders these as JSX, so they are PascalCase
   formComponents: { Form, SubmitButton, AlertForm },
 })

@@ -17,6 +17,7 @@ export const onUnauthorized = (handler: () => void) => {
 }
 
 export const api = axios.create({
+  // biome-ignore lint/style/useNamingConvention: axios option name
   baseURL: import.meta.env.VITE_API_URL,
   withCredentials: true,
 })
