@@ -22,7 +22,7 @@ _Avoid_: common, utils
 **App layer**: The code that belongs to one runnable frontend app: app setup, routes, env config, app-wide stores. It is the only layer that combines Features.
 _Avoid_: shell, host
 
-**Repo topology**: The shape of the repo the Setup skill is writing into: single frontend app, several frontend apps, or a backend with one or several frontends. Setup asks for it first and suggests a Feature placement based on the answer.
+**Repo topology**: The shape of the repo the Setup skill is writing into: one frontend app or several. Whether a backend lives in the repo doesn't matter. Setup asks for it first and suggests a Feature placement based on the answer.
 
 **Feature placement**: Where Features live: *in-app* (inside an app's source folder) or *package per feature* (each Feature is its own workspace package).
 
