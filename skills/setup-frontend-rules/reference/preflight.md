@@ -33,6 +33,7 @@ Record every package below that is not installed. The summary and the violation 
 - When `schemaLib` is `valibot` and `valibotStandardSchema` is `no`, also add `@tanstack/valibot-adapter` and `@tanstack/valibot-form-adapter` to dependencies.
 - MSW must be v3 or later. When `msw` is installed below 3.0.0 (or its version cannot be read), record `msw@latest` as a missing dev dependency.
 - Dev dependencies: `@tanstack/router-plugin`, `babel-plugin-react-compiler`, `@biomejs/biome`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `msw`, `@playwright/test`.
+  `@tanstack/router-plugin` is required, not optional: file-based routing is a fixed choice (see `project-structure.md`), and `renderRoute` needs the `routeTree.gen.ts` the plugin generates.
 
 Leave installing to the user: list the commands only.
 

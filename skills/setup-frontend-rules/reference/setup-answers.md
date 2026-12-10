@@ -6,7 +6,7 @@
 
 | Section | Key | Values | Set in |
 |---|---|---|---|
-| `answers` | `topology` | `single-frontend`, `several-frontends`, `backend-one-frontend`, `backend-several-frontends` | Ask |
+| `answers` | `topology` | `single-frontend`, `several-frontends` | Ask |
 | `answers` | `placement` | `in-app`, `package-per-feature` | Ask |
 | `answers` | `schemaLib` | `zod`, `valibot` | Ask |
 | `answers` | `packageManager` | `bun`, `pnpm`, `npm`, `yarn` | Ask |
@@ -62,4 +62,4 @@
 
 ## Re-runs
 
-Keep the existing answers and add the new ones. Keep the old version for each doc left alone or declined. Drop any stored `msw`, `msw2` or `msw3` key.
+Keep the existing answers and add the new ones. Keep the old version for each doc left alone or declined. Drop any stored `msw`, `msw2` or `msw3` key. Write `topology` in place of the older backend values: `backend-one-frontend` is `single-frontend` and `backend-several-frontends` is `several-frontends`.
