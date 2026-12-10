@@ -1,10 +1,10 @@
 # Scaffold files
 
-Scaffold files are Shared-layer source files that the Rule docs depend on. Their sources live in `templates/scaffold/` next to SKILL.md. Each one starts with a `// frontend-rules: <file> v<N>` stamp, except the two `package.json` files, which JSON gives no room for.
+Scaffold files are Shared-layer source files that the Rule docs depend on. Their sources live in `templates/scaffold/` next to SKILL.md. Each one starts with a `// frontend-rules: <file> v<N>` stamp, except the `package.json` files and `turbo.json`, which JSON gives no room for.
 
 ## 1. Where each file goes
 
-Each source folder in `templates/scaffold/` maps to a destination. In package mode, `<app>` is each frontend app folder found in step 1 of SKILL.md (such as `apps/web`):
+Each source folder in `templates/scaffold/` maps to a destination. In package mode, `<app>` is each frontend app folder found in step 1 of SKILL.md (such as `apps/web`), and `<name>` is each folder under `packages/features/`; `{{feature}}` renders as that `<name>`:
 
 | Source folder | in-app | package-per-feature |
 |---|---|---|
@@ -13,6 +13,8 @@ Each source folder in `templates/scaffold/` maps to a destination. In package mo
 | `app/` | `{{appRoot}}/src/<path>` | `<app>/src/<path>` |
 | `app-root/` | `{{appRoot}}/<path>` | `<app>/<path>` |
 | `app-package/` | not written | `<app>/src/<path>` |
+| `app-package-root/` | not written | `<app>/<path>` |
+| `feature-package/` | not written | `packages/features/<name>/<path>`, once per Feature package |
 | `repo-package/` | not written | `<path>` from the repo root |
 
 The files:
@@ -27,6 +29,9 @@ The files:
 - `app/testing/test-utils.tsx`: `renderRoute`, `renderWithProviders`, `createTestQueryClient`
 - `app-package/testing/setup-tests.ts`: package mode only. Runs the core `setup-tests` and adds every Feature package's default handlers before each test
 - `repo-package/packages/`: package mode only. `config-typescript/` (`tsconfig.base.json` and its `package.json`), `config-vitest/` (`vitest.shared.ts` and its `package.json`), and `tsconfig.json` plus `vitest.config.ts` for `core` and `ui`
+- `repo-package/turbo.json`: package mode only. The `lint`, `typecheck` and `test` tasks, with no `dependsOn`: packages ship source, so no task waits on another package. E2E is not a task
+- `app-package-root/`: package mode only. The app's `tsconfig.json` (extends the base and repeats `@/*` and `@/features/*`) and `vitest.config.ts` (merges the app's `vite.config.ts`, `sharedTestConfig` and the app's `setupFiles`). When `vitest.config.ts` is written depends on the app's Vite config (section 5)
+- `feature-package/`: package mode only. Each Feature's `tsconfig.json`, `vitest.config.ts` (`setupFiles: ["<scope>/core/testing/setup-tests"]`) and `package.json` (named `<scope>/feature-<name>`, with the scripts from section 6). The `package.json` is written only when the Feature has none at all
 - `app-root/`: `playwright.config.ts` and `e2e/auth.setup.ts`
 
 In package mode, each package ships source through subpath `exports`. `.tsx` files live only under `components/`, so these patterns cover every Scaffold file:
@@ -40,7 +45,7 @@ When `packages/core/package.json` or `packages/ui/package.json` is missing, or h
 
 Features are not imported by package name, so Feature packages need no `exports`. They are reached through the `@/features/*` path alias, which the scaffolded `tsconfig.base.json` maps. Packages that extend it inherit the mapping. TypeScript doesn't merge `paths` from an extended tsconfig, so each `<app>` tsconfig, which sets its own `@/*`, repeats it, relative to the app folder: `{ "@/*": ["./src/*"], "@/features/*": ["../../packages/features/*/src/*"] }` for an app at `apps/<name>`.
 
-Vite and Vitest resolve it with `resolve: { tsconfigPaths: true }`, which reads each file's own tsconfig. The shared Vitest config sets it; each app's `vite.config.ts` needs it too. When the installed Vite's config schema has no `resolve.tsconfigPaths`, list the `vite-tsconfig-paths` plugin instead. For each existing `tsconfig.base.json`, app tsconfig or Vite config whose mapping is missing, list the entry as a manual edit and leave the file as it is. Never overwrite an existing mapping.
+Vite and Vitest resolve it with `resolve: { tsconfigPaths: true }`, which reads each file's own tsconfig. The shared Vitest config sets it; each app's `vite.config.ts` needs it too. When the installed Vite's config schema has no `resolve.tsconfigPaths`, list the `vite-tsconfig-paths` plugin instead. For each existing `tsconfig.base.json`, app tsconfig or Vite config whose mapping is missing (a missing app tsconfig is created from `app-package-root/`; an existing one also gets the template's missing `types` listed), list the entry as a manual edit and leave the file as it is. Never overwrite an existing mapping.
 
 ## 2. Render
 
@@ -71,6 +76,7 @@ In package mode, check each package's own `package.json`, since a workspace pack
 |---|---|---|
 | `core` | `axios` | `vite`, `vitest`, `jsdom`, `msw`, `react`, `react-dom`, `@types/react`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/jest-dom`, `typescript`, `<scope>/config-vitest`, `<scope>/config-typescript` |
 | `ui` | `<scope>/core`, `@tanstack/react-form`, `@tanstack/react-router`, `sonner`, `react`, `react-dom`, the `iconLib` package, `radix-ui` when `asChild` | `vite`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom`, `@types/react`, `@types/react-dom`, `typescript`, `<scope>/config-vitest`, `<scope>/config-typescript` |
+| each Feature | `<scope>/core`, `<scope>/ui`, `react` | `vite`, `vitest`, `@testing-library/user-event`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/jest-dom`, `@types/react`, `typescript`, `<scope>/config-vitest`, `<scope>/config-typescript` |
 | each `<app>` | `<scope>/core`, `<scope>/ui`, its Feature packages, `@tanstack/react-query`, `@tanstack/react-router` | the Preflight dev dependencies, `@testing-library/dom`, `<scope>/config-vitest` |
 
 Use workspace versions for `<scope>/*` packages (`workspace:*` for bun, pnpm and yarn, `*` for npm). List one add command per package, run from that package's folder.
@@ -95,9 +101,26 @@ When a `test` block exists but its `setupFiles` is missing or doesn't include th
 - Import the Scaffold setup from the existing setup file: add `import "<path>";` at its top, with the path relative to that file (from `src/setupTests.ts`, `./testing/setup-tests`). Recommend this when the existing file also starts an MSW server, so only one server runs.
 - Add `./src/testing/setup-tests.ts` to `setupFiles`, relative to the config's root, turning a string into an array.
 
-In package mode, `core` and `ui` get their `vitest.config.ts` from the scaffold, merging `sharedTestConfig` from `<scope>/config-vitest/vitest.shared`. For each app and each Feature package without a Vitest config, list the one to add (an existing config gets the `setupFiles` check above):
+In package mode, `core`, `ui` and each Feature package get their `vitest.config.ts` and `tsconfig.json` from the scaffold when missing (section 1), merging `sharedTestConfig` from `<scope>/config-vitest/vitest.shared`. An existing Vitest config gets the `setupFiles` check above. Each app gets its `tsconfig.json` when missing. Its Vitest config depends on its Vite config:
 
-- `<app>`: the `test` block with `setupFiles: './src/testing/setup-tests.ts'`, the app's own setup from `app-package/`.
-- Each Feature package: a `vitest.config.ts` like `packages/ui/vitest.config.ts` (`setupFiles: ["<scope>/core/testing/setup-tests"]`), a `tsconfig.json` extending `<scope>/config-typescript/tsconfig.base.json` that sets no `paths` of its own (add `"@testing-library/jest-dom/vitest"` to `types` when it has component tests), and its default MSW handlers in `src/testing/handlers.ts`, imported as `@/features/<name>/testing/handlers`. Each app's `testing/setup-tests.ts` adds them with `server.use(...)`.
+- `vite.config.ts` that exports an object, with no `test` block, and no `vitest.config.ts`: write `vitest.config.ts` from `app-package-root/`.
+- `vite.config.ts` that exports a function (`defineConfig(({ mode }) => ...)`): write no `vitest.config.ts`, since `mergeConfig` can't merge a function. List the `test` block to add inside it as a manual edit.
+- `vite.config.ts` with a `test` block: write no `vitest.config.ts`. Check the block's `setupFiles` for `./src/testing/setup-tests.ts`, the app's own setup from `app-package/`.
+- No `vite.config.ts`: write no `vitest.config.ts`. List as a manual edit a `vitest.config.ts` like the `app-package-root/` one, without the `viteConfig` import and its `mergeConfig`.
+
+Each Feature package keeps its default MSW handlers in `src/testing/handlers.ts`, imported as `@/features/<name>/testing/handlers`. Each app's `testing/setup-tests.ts` adds them with `server.use(...)`. Setup doesn't write the handlers.
 
 Once the installs and the `test` block are in place, `vitest run` passes on a fresh app (in package mode, from `packages/ui` and `packages/core`): the Form kit tests, the `onUnauthorized` test and the `registerAuthHandlers` test. `renderRoute` needs `src/routeTree.gen.ts`, which the TanStack Router plugin generates once the first route exists. The scaffold's `SESSION_PATH` in `testing/server.ts` and the sign-in steps in `e2e/auth.setup.ts` are defaults for the user to adjust; say so in the summary. So is `SIGN_IN_PATH` (`/sign-in`) in `setup/auth.ts`. The summary also gives the one line to add to the entry file once the router and query client exist: `registerAuthHandlers(queryClient, router)`.
+
+## 6. Package scripts
+
+In package mode, every package (`core`, `ui`, each app, each Feature) needs these scripts in its `package.json`, which Turborepo runs:
+
+```json
+{ "lint": "biome check .", "test": "vitest run", "typecheck": "tsc" }
+```
+
+Apps also need `"test:e2e": "playwright test"`. Never edit an existing `package.json`: for each one missing a script, list a manual edit naming the file, with the exact `"scripts"` entries to paste (only the missing ones). Only a Feature's `package.json` is ever created (section 1); a missing `package.json` elsewhere is a manual edit too. For an existing `turbo.json` missing any of the `lint`, `typecheck` or `test` tasks, list the missing tasks from `repo-package/turbo.json` as a manual edit and leave the file as it is.
+
+A Feature added after setup gets these files on the next run, under the same create-only-when-missing rule.
+

@@ -1,0 +1,9 @@
+// frontend-rules: tsconfig-app v1
+{
+  "extends": "{{scope}}/config-typescript/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client", "@testing-library/jest-dom/vitest"],
+    "paths": { "@/*": ["./src/*"], "@/features/*": ["../../packages/features/*/src/*"] }
+  },
+  "include": ["src"]
+}

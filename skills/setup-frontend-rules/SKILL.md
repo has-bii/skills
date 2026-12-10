@@ -158,8 +158,8 @@ Post the summary as a bullet list, one bullet per item that applies:
 - Scaffold files created and skipped.
 - Missing dependencies, with their install command (in package mode, one per package).
 - Missing Primitives, with their `shadcn add` command.
-- Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists (the Vitest `test` block or its `setupFiles` entry, and in package mode the `exports` entries, workspace globs, Vitest configs, `@/features/*` tsconfig `paths` and `resolve.tsconfigPaths`), named by file with the text to paste.
-- Re-run setup after adding a Feature, so it gets its Boundary override.
+- Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists (the Vitest `test` block or its `setupFiles` entry, and in package mode the `exports` entries, workspace globs, `@/features/*` tsconfig `paths`, `resolve.tsconfigPaths`, missing `package.json` scripts and `turbo.json` tasks), named by file with the text to paste.
+- Re-run setup after adding a Feature, so it gets its Boundary override and its config files.
 - The entry-file line and the scaffold defaults to adjust, as [reference/scaffold.md](reference/scaffold.md) lists them.
 - The Violation report path and its finding count per Rule doc, if one was written.
 

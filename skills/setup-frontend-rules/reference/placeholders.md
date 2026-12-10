@@ -35,6 +35,8 @@ Replace each `{{name}}` with the Setup answer of that name (any answer can appea
 | `{{ui}}` | `@` | `{{scope}}/ui` |
 | `{{primitives}}` | `primitivesPath` (see [scaffold.md](scaffold.md)) | `{{scope}}/ui/components/ui` |
 
+`{{feature}}` appears only in Scaffold files written once per Feature package. It renders as that Feature's folder name under `packages/features/`.
+
 | Placeholder | zod | valibot |
 |---|---|---|
 | `{{schemaLib-infer}}` | `z.infer` | `v.InferOutput` |

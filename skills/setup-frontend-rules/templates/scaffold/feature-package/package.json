@@ -1,0 +1,6 @@
+{
+  "name": "{{scope}}/feature-{{feature}}",
+  "private": true,
+  "type": "module",
+  "scripts": { "lint": "biome check .", "test": "vitest run", "typecheck": "tsc" }
+}
