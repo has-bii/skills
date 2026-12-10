@@ -22,3 +22,7 @@ _Avoid_: shell, host
 **Repo topology**: The shape of the repo the Setup skill is writing into: single frontend app, several frontend apps, or a backend with one or several frontends. Setup asks for it first and suggests a Feature placement based on the answer.
 
 **Feature placement**: Where Features live: *in-app* (inside an app's source folder) or *package per feature* (each Feature is its own workspace package).
+
+**Data effect**: What a mutation does to cached server data once it succeeds: invalidating or updating queries. It belongs to the mutation itself and runs wherever the mutation is used.
+
+**UI effect**: What one particular screen does after a mutation: toast, navigate, reset a form, close a dialog. It belongs to the call site, not the mutation.
