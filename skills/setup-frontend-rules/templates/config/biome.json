@@ -1,4 +1,7 @@
 {
+  "files": {
+    "includes": ["**", "!**/dist", "!**/routeTree.gen.ts"]
+  },
   "css": {
     "parser": { "tailwindDirectives": true }
   },

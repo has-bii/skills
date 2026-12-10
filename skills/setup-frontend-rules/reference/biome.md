@@ -14,7 +14,7 @@ Edit the existing file in its own format (`biome.jsonc` stays `.jsonc`). Biome r
 
 ## Check the installed Biome
 
-Read the version from `node_modules/@biomejs/biome/package.json`. If Biome is not installed, use the latest 2.x through the package manager's runner (`bunx`, `pnpm dlx`, `npx`, `yarn dlx`) and report the missing dev dependency with its add command.
+Read the version from `node_modules/@biomejs/biome/package.json`. If Biome is not installed, use the latest 2.x through the package manager's runner (`bunx`, `pnpm dlx`, `npx`, `yarn dlx`) and report the missing dev dependency with its add command. Take the version from `biome --version`, and read the schema at `https://biomejs.dev/schemas/<version>/schema.json` in place of the local `configuration_schema.json` below.
 
 - Biome 1.x: stop this step. Report that Biome 2 is required and that `biome migrate` upgrades the config. Write nothing.
 - Look up rule names in `node_modules/@biomejs/biome/configuration_schema.json`. If it has no `useTailwindSortedClasses`, replace that nursery entry with `"useSortedClasses": { "level": "error", "options": { "functions": ["cn", "cva"] } }`. If it has no `tailwindDirectives`, drop the `css` block.
@@ -87,7 +87,8 @@ With no config file, write the built config.
 With one, merge key by key and edit the existing file in place. Change only the keys we set: every comment, key order, indentation, quote and trailing-comma choice elsewhere stays as it was. Never reformat the file and never run `biome format` on it.
 
 - Every key the built config sets takes our value. Each place where the old value differed is a Config conflict. Compare rule values by level: a bare `"x"` equals `{ "level": "x" }` with no other keys, so `"off"` against `{ "level": "off" }` is no Config conflict; leave the user's text there untouched. Record it as `path: old -> new`, such as `linter.rules.suspicious.noConsole: "off" -> "error"`. If the old value has a comment on its line or the line above, keep the comment and quote it: `linter.rules.suspicious.noConsole: "off" -> "error" (comment: "we log in dev")`.
-- Keys we don't set stay as they are: formatter, files, vcs, javascript, assist, other rules.
+- `files.includes`: add each of our entries that is missing, keeping the user's entries. Build output and the generated route tree are never linted.
+- Keys we don't set stay as they are: formatter, other `files` keys, vcs, javascript, assist, other rules.
 - A value we replace goes in the same place. A key the file lacks goes after the last member of its parent object, written expanded (one key per line) at the file's own indent unit. Match the file's comma style: if the parent's members end in a trailing comma, so does the new one.
 - `noRestrictedImports`: rebuild it from `R`. Keep each user `paths` entry whose key we don't set and each user `patterns` entry that isn't one of ours, and add them after our entries in the base rule and in every override we write. A user `paths` entry for a key we set is a Config conflict.
 - `overrides`: an existing override whose `includes` equals one we generate is replaced and is a Config conflict if it differed. Our overrides come first, in the order above, and every other override follows them in its original order, so a user override still wins over ours. Move a user override as a whole block, with its comments. If a kept override sets `noRestrictedImports`, it replaces our options for its files; report it as a Config conflict.

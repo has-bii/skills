@@ -22,13 +22,13 @@ Read the project and record a detected value for each item below. Leave an item 
 | `packageManager` | Lockfile: `bun.lock`/`bun.lockb` is `bun`, `pnpm-lock.yaml` is `pnpm`, `package-lock.json` is `npm`, `yarn.lock` is `yarn` |
 | `schemaLib` | `zod` or `valibot` in `package.json` dependencies |
 | `iconLib` | `iconLibrary` in `components.json` mapped to its package (`lucide` is `lucide-react`, `tabler` is `@tabler/icons-react`), else `lucide-react` or `@tabler/icons-react` in dependencies |
-| `polymorphism` | shadcn base: `@base-ui/react` in dependencies or a `base-*` style in `components.json` is `render`; `@radix-ui/*` or `radix-ui` is `asChild` |
+| `polymorphism` | shadcn base: `@base-ui/react` in the dependencies of any workspace `package.json` or a `base-*` style in `components.json` is `render`; `@radix-ui/*` or `radix-ui` is `asChild` |
 | `appRoot` | Folder holding the frontend's `vite.config.*`, relative to the repo root (`.` for a single app) |
 | `apps` | Every folder holding a `vite.config.*` (such as `apps/web`); in package mode each one is an `<app>` in [reference/scaffold.md](reference/scaffold.md) |
 | `scope` | The npm scope shared by the workspace package names (`@acme` from `@acme/ui`) |
 | `primitivesPath` | In-app only: `aliases.ui` in `components.json` at `appRoot`. With no `components.json`, the folder holding the shadcn Primitives, as in [reference/scaffold.md](reference/scaffold.md) |
 
-If `docs/agents/frontend/setup.json` exists, this is a re-run. Load its answers and ask only the questions it has no answer for. Also record the version in the stamp line of each Rule doc already in `docs/agents/frontend/`.
+If `docs/agents/frontend/setup.json` exists, load its answers and ask only the questions it has no answer for. It is a re-run only when that file has a `templates` key; `bootstrap-frontend-app` writes the file with `answers` alone before the first run. Also record the version in the stamp line of each Rule doc already in `docs/agents/frontend/`.
 
 Done when: every item has a detected value or is marked empty.
 
@@ -147,7 +147,7 @@ Done when: `setup.json` holds every answer, every Preflight flag and one version
 
 ## 11. Violation report
 
-When the project already has source files (anything under the source root besides what shadcn and Vite create, and besides files stamped `frontend-rules:` by an earlier run), build the Violation report as in [reference/violations.md](reference/violations.md). It writes only `docs/agents/frontend/violations.md`, replacing any old one, and changes no code.
+When the project already has source files (anything under the source root besides what shadcn, Vite and the TanStack CLI create (`main.tsx`, `router.tsx`, `routeTree.gen.ts`, and routes left as generated), and besides files stamped `frontend-rules:` by an earlier run), build the Violation report as in [reference/violations.md](reference/violations.md). It writes only `docs/agents/frontend/violations.md`, replacing any old one, and changes no code.
 
 Done when: `violations.md` lists every Biome finding and grep match grouped by Rule doc, plus Features without a Boundary override, Config conflicts, skipped Scaffold files and missing dependencies, and the source checksums match apart from Scaffold files written this run.
 
@@ -158,7 +158,7 @@ Post the summary as a bullet list, one bullet per item that applies:
 - Files written or edited, and items the user dropped.
 - Every Config conflict, and the baseline count by rule.
 - Scaffold files created and skipped.
-- Missing dependencies, with their install command (in package mode, one per package).
+- Missing dependencies, with their install command (in package mode, one per package). Quote each `workspace:*` spec (`'@scope/ui@workspace:*'`) so zsh doesn't expand it. In package mode, also tell the user to run the package manager's install from the root: the scaffolded config packages aren't linked until then, and the build fails without them.
 - Missing Primitives, with their `shadcn add` command.
 - Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists, named by file with the text to paste.
 - Re-run setup after adding a Feature, so it gets its Boundary override and its config files.

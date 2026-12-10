@@ -16,7 +16,7 @@ Search the repo, skipping `node_modules`, for `vite.config.*`. If any exists, st
 
 Record what is already there:
 - a root `package.json`
-- a workspace: `workspaces` in the root `package.json`, or `pnpm-workspace.yaml`
+- a workspace: `workspaces` in the root `package.json`, or a `packages` list in `pnpm-workspace.yaml`
 - a lockfile: `pnpm-lock.yaml` means `pnpm`, `bun.lock`/`bun.lockb` means `bun`
 - saved answers in `docs/agents/frontend/setup.json`
 - whether the repo is a git repo
@@ -39,13 +39,13 @@ Done when: every question that applies has an answer and the mode is known.
 
 ## 3. Show the plan
 
-List every command you will run and every file you will create or edit, in order, for the chosen mode and package manager. In root mode, also list each existing file the CLI output would collide with; those files are kept as they are.
+List every command you will run and every file you will create or edit, in order, for the chosen mode and package manager. In root mode, also list each existing root file that a TanStack app also has (`README.md`, `.gitignore`, `package.json`, `tsconfig.json`, `index.html`, anything under `src/`). Those files are kept, and `.gitignore` gets the app's missing lines.
 
 Done when: the user has approved the plan.
 
 ## 4. Create the app
 
-Write `<pm>` for the chosen package manager and `<dlx>` for its runner (`pnpm dlx` or `bunx --bun`). TanStack's create command for an app at `<dir>`:
+`<name>` is the repo folder name in root mode, else the app name. Write `<pm>` for the chosen package manager and `<dlx>` for its runner (`pnpm dlx` or `bunx --bun`). TanStack's create command for an app at `<dir>`:
 
 ```sh
 npx -y @tanstack/cli@latest create <name> --router-only --framework React --package-manager <pm> --no-examples --no-git --no-install --target-dir <dir> -y
@@ -55,11 +55,18 @@ Leave out `--toolchain`. Setup writes the Biome config.
 
 ### Root mode
 
-The CLI's `--force` overwrites existing files, so build the app in a new temporary folder first. Run create with `<dir>` set to `<tmp>/app`. Then copy each file from there into the repo root only if it doesn't exist there yet, and delete the temporary folder.
+The CLI's `--force` overwrites existing files, so build the app in a new temporary folder first. Run create with `<dir>` set to `<tmp>/app`, then move its output into the repo root:
+
+- `.gitignore`: if the root has one, append each of the app's lines that it lacks. Otherwise copy it.
+- `.npmrc`: drop it. It only matters inside a workspace.
+- pnpm only, `pnpm-workspace.yaml`: copy only its `allowBuilds` entries into the root file, creating the file if needed. Leave out the `packages` list, because the repo is not a workspace.
+- Every other file: copy it only if the root doesn't have it yet.
+
+Then delete the temporary folder.
 
 ### Workspace mode
 
-1. If there is no root `package.json`, write `{ "name": "<repo folder name>", "private": true }`.
+1. If there is no root `package.json`, write `{ "name": "<repo folder name>", "private": true }`. Make sure the root `.gitignore` has `node_modules`, `dist`, `.env` and `*.local`, adding the missing lines or creating the file.
 2. Make sure the workspace covers `apps/*`, `packages/*` and `packages/features/*`. Add only the globs that are missing:
    - pnpm: the `packages` list in `pnpm-workspace.yaml`
    - bun: `workspaces` in the root `package.json`
@@ -77,7 +84,7 @@ Done when: every app folder has a `vite.config.ts`, and no app tsconfig has a `#
 
 ## 5. Set up shadcn/ui
 
-Run `<pm> install` from the repo root first, because shadcn checks for the installed Tailwind.
+Run `<pm> install` from the repo root first, because shadcn checks for the installed Tailwind. pnpm may print "run pnpm approve": the `allowBuilds` entries from step 4 already cover the packages that need build scripts.
 
 ### `placement=in-app`
 
@@ -113,8 +120,9 @@ Done when: every app builds with no errors. If one fails, fix the glue from step
 
 Write the answers to `docs/agents/frontend/setup.json` under `answers`, using the key names Setup uses:
 - `topology`, `placement`, `packageManager`
-- `appRoot`: `.` in root mode, `apps/<name>` for a single app in workspace mode
-- `scope`: `@workspace`, for `package-per-feature` only
+- `appRoot`, for `in-app` only: `.` in root mode, `apps/<name>` for a single app in workspace mode
+- `scope`, for `package-per-feature` only: `@workspace`
+- `e2eBaseUrl`: `http://localhost:3000`, the port of the dev script the CLI writes
 
 Keep every key already in the file. `uiBase` and `apps` are not saved, because Setup detects them.
 
@@ -122,7 +130,7 @@ Done when: `setup.json` holds every answer from step 2 that Setup has a key for.
 
 ## 8. Commit
 
-In a git repo, stage exactly the files this run created or changed (including lockfiles), and commit them as `chore: bootstrap frontend app`. Outside git, skip this step.
+In a git repo, run `git status` and check that no `node_modules` or `dist` path shows up; if one does, fix the `.gitignore` from step 4. Then stage the files this run created or changed (including lockfiles), and commit them as `chore: bootstrap frontend app`. Outside git, skip this step.
 
 Done when: the commit exists, or the repo is not a git repo.
 

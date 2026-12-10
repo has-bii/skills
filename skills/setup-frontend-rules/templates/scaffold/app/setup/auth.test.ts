@@ -1,10 +1,10 @@
-// frontend-rules: auth-test v1
+// frontend-rules: auth-test v2
 import { QueryClient } from "@tanstack/react-query"
 import { HttpResponse, http } from "msw"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { api, onUnauthorized } from "{{shared}}/lib/api-client"
 import { API_URL, server } from "{{shared}}/testing/server"
-import { registerAuthHandlers, SIGN_IN_PATH } from "./auth"
+import { registerAuthHandlers, SIGN_IN_PATH } from "@/setup/auth"
 
 describe("registerAuthHandlers", () => {
   afterEach(() => onUnauthorized(() => {}))
