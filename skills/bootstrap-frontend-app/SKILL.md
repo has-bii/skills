@@ -79,8 +79,9 @@ The CLI adds two things the other tools trip over:
 
 - **The `#/*` alias.** In the app's `tsconfig.json`, delete the `"#/*"` entry from `paths` and leave `"@/*"`. Also delete the `imports` key from the app's `package.json`. shadcn reads the first path alias; with `#/*` first, `init` can't work out the project and stops at prompts.
 - **The `pnpm` key.** bun only: delete the `pnpm` key from the app's `package.json`.
+- **Relative imports.** In every file under the app's `src/` except the generated `routeTree.gen.ts`, rewrite each relative import to the `@/` alias (`./router` becomes `@/router`, `../styles.css` becomes `@/styles.css`). Setup's lint rules ban relative imports, so the app starts with no findings.
 
-Done when: every app folder has a `vite.config.ts`, and no app tsconfig has a `#/*` path.
+Done when: every app folder has a `vite.config.ts`, no app tsconfig has a `#/*` path, and no file under an app's `src/` other than `routeTree.gen.ts` has a relative import.
 
 ## 5. Set up shadcn/ui
 
@@ -103,7 +104,7 @@ shadcn's `init` doesn't work in `packages/ui`, because that package has no frame
    - Copy `templates/app/components.json` to the app folder, with `{{uiBase}}` replaced.
    - Replace the contents of `src/styles.css` with `templates/app/styles.css`.
    - Add `"@workspace/ui": "workspace:*"` to the app's `package.json` dependencies.
-   - Add `"@workspace/ui/*": ["../../packages/ui/src/*"]` to the app tsconfig's `paths`.
+   - Add `"@workspace/ui/*": ["../../packages/ui/src/*"]` and `"@/features/*": ["../../packages/features/*"]` to the app tsconfig's `paths`. Setup reads the second one and leaves the file alone.
 3. Run `<pm> install` from the repo root.
 4. In `packages/ui`, run `<dlx> shadcn@latest add index utils -y`. This writes the theme into `globals.css`, `src/lib/utils.ts`, and the UI kit's dependencies.
 5. Delete `packages/ui/tsconfig.json`.

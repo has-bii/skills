@@ -28,7 +28,7 @@ The files:
 - `app/setup/auth.ts`: `registerAuthHandlers(queryClient, router)`, which registers `onUnauthorized` to clear the query cache and navigate to `SIGN_IN_PATH` (`/sign-in`), plus `auth.test.ts`. Setup does not edit the entry file
 - `app/testing/test-utils.tsx`: `renderRoute`, `renderWithProviders`, `createTestQueryClient`
 - `app-package/testing/setup-tests.ts`: package mode only. Runs the core `setup-tests` and adds every Feature package's default handlers before each test
-- `repo-package/packages/`: package mode only. `config-typescript/` (`tsconfig.base.json` and its `package.json`), `config-vitest/` (`vitest.shared.ts` and its `package.json`), and `tsconfig.json` plus `vitest.config.ts` for `core` and `ui`
+- `repo-package/packages/`: package mode only. `config-typescript/` (`tsconfig.base.json` and its `package.json`), `config-vitest/` (`vitest.shared.ts` and its `package.json`), `tsconfig.json` plus `vitest.config.ts` for `core` and `ui`, and `core`'s `package.json` (named `<scope>/core`, with its `exports` and the scripts from section 6), written only when `packages/core` has none at all
 - `repo-package/turbo.json`: package mode only. The `lint`, `typecheck` and `test` tasks, with no `dependsOn`: packages ship source, so no task waits on another package. E2E is not a task
 - `app-package-root/`: package mode only. The app's `tsconfig.json` (extends the base and repeats `@/*` and `@/features/*`) and `vitest.config.ts` (merges the app's `vite.config.ts`, `sharedTestConfig` and the app's `setupFiles`). When `vitest.config.ts` is written depends on the app's Vite config (section 5)
 - `feature-package/`: package mode only. Each Feature's `tsconfig.json`, `vitest.config.ts` (`setupFiles: ["<scope>/core/testing/setup-tests"]`) and `package.json` (named `<scope>/feature-<name>`, with the scripts from section 6). The `package.json` is written only when the Feature has none at all
@@ -41,7 +41,7 @@ In package mode, each package ships source through subpath `exports`. `.tsx` fil
 | `core` | `{ "./*": "./src/*.ts" }` |
 | `ui` | `{ "./components/*": "./src/components/*.tsx", "./lib/*": "./src/lib/*.ts", "./hooks/*": "./src/hooks/*.ts" }` |
 
-When `packages/core/package.json` or `packages/ui/package.json` is missing, or has no `exports`, list the entry in the summary as a manual edit, and leave every existing `package.json` as it is. The same goes for the workspace globs in the root `package.json`, which must cover `packages/*` and `packages/features/*`. Use a single string target for each export: Vite only tries the first entry of an array.
+When `packages/ui/package.json` is missing, or either package's `package.json` has no `exports`, list the entry in the summary as a manual edit, and leave every existing `package.json` as it is. The same goes for the workspace globs in the root `package.json`, which must cover `packages/*` and `packages/features/*`. Use a single string target for each export: Vite only tries the first entry of an array.
 
 Features are not imported by package name, so Feature packages need no `exports`. They are reached through the `@/features/*` path alias, which the scaffolded `tsconfig.base.json` maps. Packages that extend it inherit the mapping. TypeScript doesn't merge `paths` from an extended tsconfig, so each `<app>` tsconfig, which sets its own `@/*`, repeats it, relative to the app folder, as `app-package-root/tsconfig.json` shows for an app at `apps/<name>`.
 
@@ -116,7 +116,7 @@ Once the installs and the `test` block are in place, `vitest run` passes on a fr
 
 In package mode, every package (`core`, `ui`, each app, each Feature) needs the `lint`, `test` and `typecheck` scripts from `feature-package/package.json` in its own `package.json`. Turborepo runs them.
 
-Apps also need `"test:e2e": "playwright test"`. Never edit an existing `package.json`: for each one missing a script, list a manual edit naming the file, with the exact `"scripts"` entries to paste (only the missing ones). Only a Feature's `package.json` is ever created (section 1); a missing `package.json` elsewhere is a manual edit too. For an existing `turbo.json` missing any of the `lint`, `typecheck` or `test` tasks, list the missing tasks from `repo-package/turbo.json` as a manual edit and leave the file as it is.
+Apps also need `"test:e2e": "playwright test"`. Never edit an existing `package.json`: for each one missing a script, list a manual edit naming the file, with the exact `"scripts"` entries to paste (only the missing ones). Only a Feature's and `core`'s `package.json` are ever created (section 1); a missing `package.json` elsewhere is a manual edit too. For an existing `turbo.json` missing any of the `lint`, `typecheck` or `test` tasks, list the missing tasks from `repo-package/turbo.json` as a manual edit and leave the file as it is.
 
 A Feature added after setup gets these files on the next run, under the same create-only-when-missing rule.
 
