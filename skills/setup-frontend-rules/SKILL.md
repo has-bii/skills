@@ -61,7 +61,7 @@ Pick the pointer file: `CLAUDE.md` if it exists, else `AGENTS.md`. If neither ex
 
 Build `biome.json` as in [reference/biome.md](reference/biome.md) without writing it yet.
 
-List every file you will write or edit: each Rule doc, `setup.json`, `biome.json` (the full file if new, else the diff and every conflict), and the pointer file. Show each rendered Rule doc and the pointer section. Let the user edit or drop items, then apply their changes.
+List every file you will write or edit: each Rule doc, `setup.json`, `violations.md` for an existing project, `biome.json` (the full file if new, else the diff and every conflict), and the pointer file. Show each rendered Rule doc and the pointer section. Let the user edit or drop items, then apply their changes.
 
 Done when: the user has approved the list.
 
@@ -142,8 +142,14 @@ Use `scope` instead of `appRoot` in package mode. `templates` maps each written 
 
 Done when: `setup.json` holds every answer, every Preflight flag and one version per written doc.
 
+## 7b. Violation report
+
+When the project already has source files (anything under the source root besides what shadcn and Vite create), build the Violation report as in [reference/violations.md](reference/violations.md). It writes only `docs/agents/frontend/violations.md`, replacing any old one, and changes no code.
+
+Done when: `violations.md` lists every Biome finding and grep match grouped by Rule doc, plus Biome conflicts, skipped Scaffold files and missing dependencies, and the source checksums match apart from Scaffold files written this run.
+
 ## 8. Summary
 
-Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, and any missing dependencies with their install command.
+Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, and any missing dependencies with their install command. If a Violation report was written, add its path and the finding count per Rule doc.
 
 Done when: the summary is posted.
