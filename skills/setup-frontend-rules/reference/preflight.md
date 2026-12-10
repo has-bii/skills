@@ -30,6 +30,7 @@ For each package in the table and in the missing-dependency lists, in the app ro
 Record every package below that is not installed. The summary and the violation report list them with one install command for the chosen package manager (`bun add`, `pnpm add`, `npm install`, `yarn add`; dev ones with `-d`/`-D`).
 
 - Dependencies: `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/react-form`, `axios`, `zustand`, `sonner`, `class-variance-authority`, `clsx`, `tailwind-merge`, the `schemaLib` package, the `iconLib` package.
+- `clsx` and `tailwind-merge` exist to build `cn()`. Skip both when the project already has it another way: the `cn` package is installed (Step 1 rule 1), or a project source file exports a `cn` function (for example `src/lib/utils.ts` or the `ui` package). Record them only when neither is true.
 - When `schemaLib` is `valibot` and `valibotStandardSchema` is `no`, also add `@tanstack/valibot-adapter` and `@tanstack/valibot-form-adapter` to dependencies.
 - Dev dependencies: `@tanstack/router-plugin`, `babel-plugin-react-compiler`, `@biomejs/biome`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `msw`, `@playwright/test`.
 
