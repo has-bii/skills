@@ -1,4 +1,4 @@
-// frontend-rules: form-kit-test v1
+// frontend-rules: form-kit-test v2
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
@@ -7,15 +7,17 @@ import { useAppForm } from "{{ui}}/components/form/form-hook"
 
 type KitFormProps = {
   onSubmit?: () => Promise<unknown>
+  canSubmitWhenInvalid?: boolean
 }
 
 const nameValidators = {
   onBlur: ({ value }: { value: string }) => (value ? undefined : "Name is required"),
 }
 
-function KitForm({ onSubmit = async () => undefined }: KitFormProps) {
+function KitForm({ onSubmit = async () => undefined, canSubmitWhenInvalid }: KitFormProps) {
   const form = useAppForm({
     defaultValues: { name: "" },
+    canSubmitWhenInvalid,
     validators: { onSubmitAsync: () => onSubmit() },
   })
 
@@ -64,6 +66,30 @@ describe("form kit", () => {
 
     expect(screen.getByRole("button", { name: /save/i })).toBeDisabled()
     expect(screen.getByLabelText("Name")).toBeDisabled()
+    finish()
+    expect(await screen.findByRole("button", { name: /save/i })).toBeEnabled()
+  })
+
+  it("disables the submit button while submitting even when canSubmit stays true", async () => {
+    const user = userEvent.setup()
+    let finish = () => {}
+    // canSubmitWhenInvalid keeps canSubmit true while submitting, so only
+    // SubmitButton's own isSubmitting guard can disable the button here.
+    render(
+      <KitForm
+        canSubmitWhenInvalid
+        onSubmit={() =>
+          new Promise<void>((resolve) => {
+            finish = resolve
+          })
+        }
+      />,
+    )
+
+    await user.type(screen.getByLabelText("Name"), "Ada")
+    await user.click(screen.getByRole("button", { name: /save/i }))
+
+    expect(screen.getByRole("button", { name: /save/i })).toBeDisabled()
     finish()
     expect(await screen.findByRole("button", { name: /save/i })).toBeEnabled()
   })
