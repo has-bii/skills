@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ask Hasbii (frontend)"
+  short_description: "Ask which frontend skill to run next or how a Rule doc applies"
+policy:
+  allow_implicit_invocation: false

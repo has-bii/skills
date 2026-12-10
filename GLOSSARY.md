@@ -10,6 +10,9 @@ _Avoid_: rule skill, guide
 **Bootstrap skill**: A skill a user runs by hand, before the Setup skill, to create a frontend project in a repo that has no frontend app yet. It uses the official tools' own CLIs (workspace, router app, UI kit) and saves its answers for the Setup skill to reuse.
 _Avoid_: scaffold (that word means Scaffold file)
 
+**Ask skill**: A skill a user runs by hand to ask questions: which skill to run next, or how a project's Rule docs say something should be done. It reads the source (a skill's SKILL.md, the project's Rule docs) before answering, and it never changes the project.
+_Avoid_: router, helper
+
 **Concern**: One technical decision area that has a library choice (forms, schema validation, client state, package manager…). A Concern is either *locked* (one option, no question) or *open* (setup asks). An open Concern's answer may be *detected* from the project and offered as the default.
 
 **Primitive**: A generic UI building block from the project's UI kit (shadcn/ui in v1) that knows nothing about the domain. Feature components are built from Primitives.
