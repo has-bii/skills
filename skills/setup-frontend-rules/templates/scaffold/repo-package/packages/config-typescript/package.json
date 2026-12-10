@@ -1,0 +1,5 @@
+{
+  "name": "{{scope}}/config-typescript",
+  "private": true,
+  "exports": { "./tsconfig.base.json": "./tsconfig.base.json" }
+}

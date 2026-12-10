@@ -22,6 +22,8 @@ Read the project and record a detected value for each item below. Leave an item 
 | `iconLib` | `iconLibrary` in `components.json` mapped to its package (`lucide` is `lucide-react`, `tabler` is `@tabler/icons-react`), else `lucide-react` or `@tabler/icons-react` in dependencies |
 | `polymorphism` | shadcn base: `@base-ui/react` in dependencies or a `base-*` style in `components.json` is `render`; `@radix-ui/*` or `radix-ui` is `asChild` |
 | `appRoot` | Folder holding the frontend's `vite.config.*`, relative to the repo root (`.` for a single app) |
+| `apps` | Every folder holding a `vite.config.*` (such as `apps/web`); in package mode each one is an `<app>` in [reference/scaffold.md](reference/scaffold.md) |
+| `scope` | The npm scope shared by the workspace package names (`@acme` from `@acme/ui`) |
 
 If `docs/agents/frontend/setup.json` exists, this is a re-run. Load its answers and ask only the questions it has no answer for. Also record the version in the stamp line of each Rule doc already in `docs/agents/frontend/`.
 
@@ -165,6 +167,6 @@ Done when: `violations.md` lists every Biome finding and grep match grouped by R
 
 ## 8. Summary
 
-Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, the Scaffold files created and skipped, any missing dependencies with their install command, any missing Primitives with their `shadcn add` command, the Vitest `test` block if `vite.config.*` lacks it, and the defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`. If a Violation report was written, add its path and the finding count per Rule doc.
+Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, the Scaffold files created and skipped, any missing dependencies with their install command, any missing Primitives with their `shadcn add` command, the Vitest `test` block if `vite.config.*` lacks it, in package mode the per-package installs, `exports` entries and Vitest configs from [reference/scaffold.md](reference/scaffold.md), and the defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`. If a Violation report was written, add its path and the finding count per Rule doc.
 
 Done when: the summary is posted.

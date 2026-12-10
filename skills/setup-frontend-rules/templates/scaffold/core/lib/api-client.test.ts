@@ -3,7 +3,7 @@ import { HttpResponse, http } from "msw"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { api, onUnauthorized } from "{{shared}}/lib/api-client"
 import { isApiError } from "{{shared}}/lib/api-error"
-import { API_URL, server } from "@/testing/server"
+import { API_URL, server } from "{{shared}}/testing/server"
 
 describe("onUnauthorized", () => {
   afterEach(() => onUnauthorized(() => {}))

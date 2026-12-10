@@ -1,0 +1,7 @@
+{
+  "name": "{{scope}}/config-vitest",
+  "private": true,
+  "type": "module",
+  "exports": { "./vitest.shared": "./vitest.shared.ts" },
+  "devDependencies": { "vitest": "*" }
+}

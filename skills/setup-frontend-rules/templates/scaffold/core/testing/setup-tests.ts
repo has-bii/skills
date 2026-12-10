@@ -2,7 +2,7 @@
 import "@testing-library/jest-dom/vitest"
 import { cleanup } from "@testing-library/react"
 import { afterAll, afterEach, beforeAll } from "vitest"
-import { server } from "@/testing/server"
+import { server } from "{{shared}}/testing/server"
 
 // Browser APIs jsdom lacks that Radix and Base UI need.
 globalThis.ResizeObserver ??= class {

@@ -55,7 +55,7 @@ apps/
       routes/     # TanStack Router file-based routes
       config/     # env parsing, constants
       stores/     # app-wide Zustand stores
-      testing/    # MSW server setup, test utils
+      testing/    # setup-tests (adds Feature handlers), test utils
       assets/     # images/icons imported in code
       components/ # app-only shared components (rare)
       hooks/      # app-only shared hooks (rare)
@@ -65,8 +65,9 @@ packages/
   features/
     <name>/       # {{scope}}/feature-<name>       [Features]
   ui/             # {{scope}}/ui: shadcn Primitives, shared components, cn()   [Shared]
-  core/           # {{scope}}/core: hooks, lib, schemas/ (field schemas), types [Shared]
-  config-typescript/  # shared tsconfig base
+  core/           # {{scope}}/core: hooks, lib, schemas/ (field schemas), types, testing/ (MSW server) [Shared]
+  config-typescript/  # {{scope}}/config-typescript: shared tsconfig base
+  config-vitest/      # {{scope}}/config-vitest: shared Vitest settings
 turbo.json
 biome.json        # single root config with path overrides
 ```
@@ -74,9 +75,9 @@ biome.json        # single root config with path overrides
 - The repo uses {{packageManager}} workspaces + Turborepo.
 - Packages ship source and have no build step. Every package's `package.json` has:
   ```json
-  { "name": "{{scope}}/feature-<name>", "exports": { "./*": "./src/*.tsx" } }
+  { "name": "{{scope}}/feature-<name>", "exports": { "./*": "./src/*.ts", "./components/*": "./src/components/*.tsx" } }
   ```
-  (use `.ts` or both patterns as needed).
+  `.tsx` files live only under `components/`. Don't use array targets; Vite only tries the first. `{{scope}}/ui` maps `./components/*`, `./lib/*` and `./hooks/*` the same way.
 - Dependency direction: `apps → feature-* → ui, core`. A feature package never lists another `feature-*` package as a dependency. `ui` and `core` never depend on features.
 - Each package has its own `lint`, `test`, and `typecheck` scripts. Turborepo runs them.
 <!-- end -->

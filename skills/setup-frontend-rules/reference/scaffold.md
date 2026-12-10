@@ -1,6 +1,6 @@
 # Scaffold files
 
-Scaffold files are Shared-layer source files that the Rule docs depend on. Their sources live in `templates/scaffold/` next to SKILL.md. Each one starts with a `// frontend-rules: <file> v<N>` stamp.
+Scaffold files are Shared-layer source files that the Rule docs depend on. Their sources live in `templates/scaffold/` next to SKILL.md. Each one starts with a `// frontend-rules: <file> v<N>` stamp, except the two `package.json` files, which JSON gives no room for.
 
 ## 1. Where each file goes
 
@@ -12,6 +12,8 @@ Each source folder in `templates/scaffold/` maps to a destination. In package mo
 | `ui/` | `{{appRoot}}/src/<path>` | `packages/ui/src/<path>` |
 | `app/` | `{{appRoot}}/src/<path>` | `<app>/src/<path>` |
 | `app-root/` | `{{appRoot}}/<path>` | `<app>/<path>` |
+| `app-package/` | not written | `<app>/src/<path>` |
+| `repo-package/` | not written | `<path>` from the repo root |
 
 The files:
 
@@ -19,9 +21,22 @@ The files:
 - `core/lib/api-client.ts`: the axios instance `api` and `onUnauthorized`, plus `api-client.test.ts`, the `onUnauthorized` test
 - `ui/lib/toast-error.ts`: `toastError`
 - `ui/components/error-alert.tsx`, `page-error.tsx`, `page-not-found.tsx`
-- `ui/components/form/`: the Form kit (`form-hook.tsx`, `form.tsx`, `submit-button.tsx`, `alert-form.tsx`, `text-field.tsx`, `password-field.tsx`, `select-field.tsx`, `error-text.ts`) and `form-kit.test.tsx`, the Form kit tests
-- `app/testing/`: `server.ts` (MSW server and the session handler), `setup-tests.ts` (jest-dom, MSW lifecycle, jsdom polyfills), `test-utils.tsx` (`renderRoute`, `renderWithProviders`, `createTestQueryClient`)
+- `ui/components/form/`: the Form kit (`form-hook.tsx`, `form.tsx`, `submit-button.tsx`, `alert-form.tsx`, `text-field.tsx`, `password-field.tsx`, `select-field.tsx`, `error-text.tsx`) and `form-kit.test.tsx`, the Form kit tests
+- `core/testing/`: `server.ts` (MSW server and the session handler), `setup-tests.ts` (jest-dom, MSW lifecycle, jsdom polyfills)
+- `app/testing/test-utils.tsx`: `renderRoute`, `renderWithProviders`, `createTestQueryClient`
+- `app-package/testing/setup-tests.ts`: package mode only. Runs the core `setup-tests` and adds every Feature package's default handlers before each test
+- `repo-package/packages/`: package mode only. `config-typescript/` (`tsconfig.base.json` and its `package.json`), `config-vitest/` (`vitest.shared.ts` and its `package.json`), and `tsconfig.json` plus `vitest.config.ts` for `core` and `ui`
 - `app-root/`: `playwright.config.ts` and `e2e/auth.setup.ts`
+
+In package mode, each package ships source through subpath `exports`. `.tsx` files live only under `components/`, so these patterns cover every Scaffold file:
+
+| Package | `exports` |
+|---|---|
+| `core` | `{ "./*": "./src/*.ts" }` |
+| `ui` | `{ "./components/*": "./src/components/*.tsx", "./lib/*": "./src/lib/*.ts", "./hooks/*": "./src/hooks/*.ts" }` |
+| each Feature | `{ "./*": "./src/*.ts" }`, plus `"./components/*": "./src/components/*.tsx"` when it has components |
+
+When `packages/core/package.json` or `packages/ui/package.json` is missing, or has no `exports`, list the entry in the summary as a manual edit. Never edit an existing `package.json` yourself. The same goes for the workspace globs in the root `package.json`, which must cover `packages/*` and `packages/features/*`. Do not use array targets: Vite only tries the first one.
 
 ## 2. Render
 
@@ -41,9 +56,19 @@ Done when: no rendered file contains `{{`, `<!-- if` or `<!-- end -->`.
 
 ## 4. Missing dependencies and Primitives
 
-Add these to the missing-dependency list from Preflight when they are not in `package.json` (of the app root, or of `packages/ui` in package mode): `@tanstack/react-form`, `@tanstack/react-router`, `sonner`, `@tanstack/react-query`, `axios`, the `iconLib` package, and `radix-ui` when `polymorphism` is `asChild`. Add the dev dependencies from Preflight plus `@testing-library/dom`, which `@testing-library/react` needs as a peer.
+Add these to the missing-dependency list from Preflight when they are not in `package.json` of the app root: `@tanstack/react-form`, `@tanstack/react-router`, `sonner`, `@tanstack/react-query`, `axios`, the `iconLib` package, and `radix-ui` when `polymorphism` is `asChild`. Add the dev dependencies from Preflight plus `@testing-library/dom`, which `@testing-library/react` needs as a peer.
 
-The scaffold uses these shadcn Primitives: `alert`, `button`, `field`, `input`, `input-group`, `select`, `spinner`, `sonner`. List each one whose file is missing under the `ui` alias, with one command for the chosen package manager:
+In package mode, check each package's own `package.json`, since a workspace package only sees what it lists (bun and pnpm link per package):
+
+| Package | dependencies | devDependencies |
+|---|---|---|
+| `core` | `axios` | `vite`, `vitest`, `jsdom`, `msw`, `react`, `react-dom`, `@types/react`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/jest-dom`, `typescript`, `<scope>/config-vitest`, `<scope>/config-typescript` |
+| `ui` | `<scope>/core`, `@tanstack/react-form`, `@tanstack/react-router`, `sonner`, `react`, `react-dom`, the `iconLib` package, `radix-ui` when `asChild` | `vite`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom`, `@types/react`, `@types/react-dom`, `typescript`, `<scope>/config-vitest`, `<scope>/config-typescript` |
+| each `<app>` | `<scope>/core`, `<scope>/ui`, its Feature packages, `@tanstack/react-query`, `@tanstack/react-router` | the Preflight dev dependencies, `@testing-library/dom`, `<scope>/config-vitest` |
+
+Use workspace versions for `<scope>/*` packages (`workspace:*` for bun, pnpm and yarn, `*` for npm). List one add command per package, run from that package's folder.
+
+The scaffold uses these shadcn Primitives (in package mode, under `packages/ui`, added from that folder with its own `components.json`): `alert`, `button`, `field`, `input`, `input-group`, `select`, `spinner`, `sonner`. List each one whose file is missing under the `ui` alias, with one command for the chosen package manager:
 
 | packageManager | command |
 |---|---|
@@ -58,4 +83,9 @@ Install nothing and run no shadcn command yourself. The Scaffold files typecheck
 
 The tests need the Vitest `test` block from the testing Rule doc in `vite.config.ts` (or `vitest.config.ts`). When it is missing, list it in the summary as a manual edit, with the block to paste. Do not edit the Vite config yourself.
 
-Once the installs and the `test` block are in place, `vitest run` passes on a fresh app: the Form kit tests and the `onUnauthorized` test. `renderRoute` needs `src/routeTree.gen.ts`, which the TanStack Router plugin generates once the first route exists. The scaffold's `SESSION_PATH` in `testing/server.ts` and the sign-in steps in `e2e/auth.setup.ts` are defaults for the user to adjust; say so in the summary.
+In package mode, `core` and `ui` get their `vitest.config.ts` from the scaffold, merging `sharedTestConfig` from `<scope>/config-vitest/vitest.shared`. For each app and each Feature package without a Vitest config, list the one to add:
+
+- `<app>`: the `test` block with `setupFiles: './src/testing/setup-tests.ts'`, the app's own setup from `app-package/`.
+- Each Feature package: a `vitest.config.ts` like `packages/ui/vitest.config.ts` (`setupFiles: ["<scope>/core/testing/setup-tests"]`), a `tsconfig.json` extending `<scope>/config-typescript/tsconfig.base.json` (add `"@testing-library/jest-dom/vitest"` to `types` when it has component tests), and its default MSW handlers in `src/testing/handlers.ts`, exported as `<scope>/feature-<name>/testing/handlers`. Each app's `testing/setup-tests.ts` adds them with `server.use(...)`.
+
+Once the installs and the `test` block are in place, `vitest run` passes on a fresh app (in package mode, from `packages/ui` and `packages/core`): the Form kit tests and the `onUnauthorized` test. `renderRoute` needs `src/routeTree.gen.ts`, which the TanStack Router plugin generates once the first route exists. The scaffold's `SESSION_PATH` in `testing/server.ts` and the sign-in steps in `e2e/auth.setup.ts` are defaults for the user to adjust; say so in the summary.

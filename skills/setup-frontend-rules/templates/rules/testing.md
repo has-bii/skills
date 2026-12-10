@@ -22,7 +22,13 @@ Rules for what we test, at which level, and how tests must look. These describe 
 - A Feature's `testing/` folder holds:
   - `handlers.ts`: the default MSW handlers for that Feature's endpoints
   - `builders.ts`: fixture builders for that Feature's response types
+<!-- if placement=in-app -->
 - The app's `testing/` folder holds `server.ts` (the MSW server, combining every Feature's handlers), `setup-tests.ts` and `test-utils.tsx`.
+<!-- end -->
+<!-- if placement=package-per-feature -->
+- `{{scope}}/core/testing/` holds `server.ts` (the MSW server, with no handlers) and `setup-tests.ts`. Every package's tests run that setup.
+- Each Feature package exports its handlers as `{{scope}}/feature-<name>/testing/handlers`. Each app's `testing/setup-tests.ts` runs the core setup and adds the handlers of every Feature it uses with `server.use(...)` before each test. The app's `testing/` also holds `test-utils.tsx`.
+<!-- end -->
 
 ## Vitest setup
 
@@ -47,7 +53,7 @@ test: {
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
-import { server } from '@/testing/server'
+import { server } from '{{shared}}/testing/server'
 
 <!-- if msw3=yes -->
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
@@ -200,7 +206,8 @@ export default defineConfig({
 ```
 
 <!-- if placement=package-per-feature -->
-- Every package has its own `vitest.config.ts`, which extends the shared config in `config-vitest` (or the root config), and its own `test` script. Turborepo runs `test`.
+- Every package has its own `vitest.config.ts`, which merges `sharedTestConfig` from `{{scope}}/config-vitest/vitest.shared` with its own `setupFiles` (`{{scope}}/core/testing/setup-tests` in `ui` and Feature packages, the app's `./src/testing/setup-tests.ts` in an app), and its own `test` script. Turborepo runs `test`.
+- Every package's `tsconfig.json` extends `{{scope}}/config-typescript/tsconfig.base.json`. A package with component tests adds `"@testing-library/jest-dom/vitest"` to `types`.
 - E2E stays per app (`apps/<app>/e2e/`) and isn't part of the Turborepo `test` pipeline.
 <!-- end -->
 

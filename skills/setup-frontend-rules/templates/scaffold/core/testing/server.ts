@@ -21,5 +21,10 @@ export const sessionHandler = (session: Session) =>
         ),
   )
 
+<!-- if placement=in-app -->
 // Pass every Feature's default handlers: setupServer(...usersHandlers, ...authHandlers)
+<!-- end -->
+<!-- if placement=package-per-feature -->
+// Starts with no handlers. Each app's setup-tests.ts adds every Feature's default handlers before each test.
+<!-- end -->
 export const server = setupServer()

@@ -71,7 +71,7 @@ Report every conflict to the user before writing, in the drafts step, and again 
 
 After writing:
 
-1. Run `biome lint --reporter=json` on the source root and keep the diagnostics as the baseline (category, file and line).
+1. Run `biome lint --reporter=json` from the repo root on the source root (in package mode, on `apps` and `packages`) and keep the diagnostics as the baseline (category, file and line).
 2. Plant two temporary Features. In-app: `S/features/zz-probe-a/probe.ts` and `S/features/zz-probe-b/probe.ts`. Package mode: `packages/features/zz-probe-a/src/probe.ts` and `packages/features/zz-probe-b/src/probe.ts`. Probe b holds `export const probeB = 1`. Probe a holds:
 
    ```ts

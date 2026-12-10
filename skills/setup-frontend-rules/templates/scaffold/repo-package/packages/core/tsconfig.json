@@ -1,0 +1,5 @@
+// frontend-rules: tsconfig-core v1
+{
+  "extends": "{{scope}}/config-typescript/tsconfig.base.json",
+  "include": ["src"]
+}

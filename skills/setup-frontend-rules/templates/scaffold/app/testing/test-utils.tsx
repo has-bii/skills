@@ -9,7 +9,7 @@ import {
 import { render } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { ReactElement, ReactNode } from "react"
-import { type Session, server, sessionHandler } from "@/testing/server"
+import { type Session, server, sessionHandler } from "{{shared}}/testing/server"
 
 // The generated route tree, found by glob so this file works before the first route exists.
 const routeTreeModules = import.meta.glob<{ routeTree: AnyRoute }>("/src/routeTree.gen.ts", {
