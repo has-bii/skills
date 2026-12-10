@@ -19,7 +19,7 @@ Block form:
 
 Inline form: `text<!-- if key=value -->, extra<!-- end -->.`
 
-- Keys are Setup answers (`placement`, `topology`, `schemaLib`, `packageManager`, `iconLib`, `responsive`, `reducedMotion`, `polymorphism`) and Preflight flags.
+- Keys are Setup answers (`placement`, `topology`, `schemaLib`, `packageManager`, `iconLib`, `responsive`, `reducedMotion`, `polymorphism`) and Preflight flags (`queryClientQuery`, `react19`, `valibotStandardSchema`, `msw2`, `vitestProjects`, each `yes` or `no`). Blocks are never nested.
 - When `key` equals `value`, keep the content and delete only the two marker lines (or the two inline markers).
 - Otherwise delete the markers and everything between them.
 - A dropped block leaves no extra blank line: collapse runs of 2+ blank lines outside code fences to one.
@@ -38,7 +38,7 @@ Replace each `{{name}}` with the Setup answer of that name (any answer can appea
 | `{{schemaLib-infer}}` | `z.infer` | `v.InferOutput` |
 | `{{schemaLib-parse s}}(x)` | `s.parse(x)` | `v.parse(s, x)` |
 
-For `{{schemaLib-parse s}}(x)`, rewrite the whole call, including its argument list, into the shape in the table.
+For `{{schemaLib-parse s}}(x)`, rewrite the whole call, including its argument list, into the shape in the table. The argument `x` runs to the matching closing parenthesis and may itself contain parentheses: `{{schemaLib-parse s}}(await api.get('/u', { params }))` becomes `v.parse(s, await api.get('/u', { params }))` for valibot.
 
 ## 4. Self-check
 
