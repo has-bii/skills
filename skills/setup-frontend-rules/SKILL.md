@@ -59,7 +59,9 @@ Done when: every rendered doc starts with its `<!-- frontend-rules: <topic> v<N>
 
 Pick the pointer file: `CLAUDE.md` if it exists, else `AGENTS.md`. If neither exists, ask the user which one to create. Create only that one.
 
-List every file you will write or edit: each Rule doc, `setup.json`, and the pointer file. Show each rendered Rule doc and the pointer section. Let the user edit or drop items, then apply their changes.
+Build `biome.json` as in [reference/biome.md](reference/biome.md) without writing it yet.
+
+List every file you will write or edit: each Rule doc, `setup.json`, `biome.json` (the full file if new, else the diff and every conflict), and the pointer file. Show each rendered Rule doc and the pointer section. Let the user edit or drop items, then apply their changes.
 
 Done when: the user has approved the list.
 
@@ -68,6 +70,12 @@ Done when: the user has approved the list.
 Write each approved Rule doc to `docs/agents/frontend/` at the repo root.
 
 Done when: each approved doc exists on disk and a search of the folder for `{{` and `<!-- if` finds nothing.
+
+## 5b. Write and prove biome.json
+
+Write or merge the approved `biome.json`, then prove its rules work, both as in [reference/biome.md](reference/biome.md).
+
+Done when: Biome fails on the planted cross-Feature and `axios` imports, the probe files are gone, and Biome reports only the baseline diagnostics.
 
 ## 6. Write the pointer
 
@@ -136,6 +144,6 @@ Done when: `setup.json` holds every answer, every Preflight flag and one version
 
 ## 8. Summary
 
-Tell the user in a few lines which files were written or edited, which items they dropped, and any missing dependencies with their install command.
+Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, and any missing dependencies with their install command.
 
 Done when: the summary is posted.
