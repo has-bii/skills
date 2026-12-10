@@ -76,7 +76,7 @@ export const useUser = () => {
 ```
 
 - Each context lives in its own file with its Provider and a `useX` hook that throws outside the provider.
-- Never export the raw context object.
+- Export only the Provider and the `useX` hook, never the raw context object.
 
 ## Zustand stores
 

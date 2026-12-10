@@ -46,7 +46,7 @@ export const useSession = () => useQuery(sessionQueryOptions())
 ```
 
 - Declare the props type directly above its component, named `<Component>Props`.
-- Never use `React.FC`.
+- Type props on the parameter (`function X({ a }: XProps)`), never with `React.FC`.
 - Destructure props in the signature.
 
 ## Types
@@ -74,7 +74,7 @@ The only allowed comments are:
 - a one-line *why* where correct code would look wrong (a workaround, an unavoidable cast)
 
 When editing code:
-- Never add to or extend an existing comment.
+- Leave existing comments as they are; never add to or extend one.
 - Delete any comment your change makes wrong or unnecessary.
 - Never leave commented-out code, `TODO`s, or comments that describe *what* the code does.
 

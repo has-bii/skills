@@ -1,6 +1,16 @@
 # Biome config
 
-How to build, merge and prove the project's `biome.json`. The base is [templates/config/biome.json](../templates/config/biome.json). Write it at the repo root. If the project uses `biome.jsonc`, edit that file instead.
+How to build, merge and prove the project's `biome.json`. The base is [templates/config/biome.json](../templates/config/biome.json).
+
+## Where it lives
+
+Pick the config folder `C`:
+
+1. An existing `biome.json` or `biome.jsonc` at `appRoot` (in-app) wins, such as `frontend/biome.json` holding `"root": true`.
+2. Else an existing one at the repo root.
+3. Else write a new `biome.json` at `appRoot` in-app, or at the repo root in package mode.
+
+Edit the existing file in its own format (`biome.jsonc` stays `.jsonc`). Biome resolves `includes` globs relative to `C`, so write every path below relative to `C`, and run every Biome command from `C`.
 
 ## Check the installed Biome
 
@@ -34,7 +44,7 @@ Globs need `**` to match more than one path segment: `@/features/*` does not mat
 
 ## Overrides
 
-Append these after the base override, in this order. A later override wins over an earlier one for the same file. `S` is the source root: `src` when `appRoot` is `.`, else `<appRoot>/src`. Each `+ x` means `R` with pattern `x` added.
+Append these after the base override, in this order. A later override wins over an earlier one for the same file. `S` is the source root relative to `C`: `src` when `C` is `appRoot`, else `<appRoot>/src`. Each `+ x` means `R` with pattern `x` added.
 
 In-app (`placement=in-app`):
 
@@ -60,19 +70,19 @@ With no config file, write the built config.
 
 With one, merge key by key into the existing file:
 
-- Every key the built config sets takes our value. Each place where the old value differed is a conflict. Record it as `path: old -> new`, such as `linter.rules.suspicious.noConsole: "off" -> "error"`.
+- Every key the built config sets takes our value. Each place where the old value differed is a conflict. Compare rule values by level: a bare `"x"` equals `{ "level": "x" }` with no other keys, so `"off"` against `{ "level": "off" }` is no conflict; keep the user's form there. Record it as `path: old -> new`, such as `linter.rules.suspicious.noConsole: "off" -> "error"`.
 - Keys we don't set stay as they are: formatter, files, vcs, javascript, assist, other rules.
 - `noRestrictedImports`: rebuild it from `R`. Keep each user `paths` entry whose key we don't set and each user `patterns` entry that isn't one of ours, and add them after our entries in the base rule and in every override we write. A user `paths` entry for a key we set is a conflict.
 - `overrides`: an existing override whose `includes` equals one we generate is replaced and is a conflict if it differed. Keep every other override after ours. If a kept override sets `noRestrictedImports`, it replaces our options for its files; report it as a conflict.
 
-Report every conflict to the user before writing, in the drafts step, and again in the summary.
+Report every conflict to the user before writing, in step 5 of SKILL.md (Show drafts), and again in the summary.
 
 ## Prove the rules work
 
 After writing:
 
-1. Run `biome lint --reporter=json` from the repo root on the source root (in package mode, on `apps` and `packages`) and keep the diagnostics as the baseline (category, file and line).
-2. Plant two temporary Features. In-app: `S/features/zz-probe-a/probe.ts` and `S/features/zz-probe-b/probe.ts`. Package mode: `packages/features/zz-probe-a/src/probe.ts` and `packages/features/zz-probe-b/src/probe.ts`. Probe b holds `export const probeB = 1`. Probe a holds:
+1. Run `biome lint --reporter=json` from `C` on `S` (in package mode, on `apps` and `packages`) and keep the diagnostics as the baseline (category, file and line).
+2. Plant two temporary Features. In-app: `C/S/features/zz-probe-a/probe.ts` and `C/S/features/zz-probe-b/probe.ts`. Package mode: `packages/features/zz-probe-a/src/probe.ts` and `packages/features/zz-probe-b/src/probe.ts`. Probe b holds `export const probeB = 1`. Probe a holds:
 
    ```ts
    import axios from 'axios'

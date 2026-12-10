@@ -110,7 +110,7 @@ function EditUserSection({ userId }: EditUserSectionProps) {
 - `validators.onSubmitAsync` awaits the Feature's mutation hook with `mutateAsync`. If it fails, it returns `toFormError(error)`.
 - UI effects (toast, `form.reset()`, navigate, calling the `onX` prop) go in the form's `onSubmit`, which only runs after every validator has passed, including the server call.
 - When a UI effect needs the mutation's response (navigate to the new id), run it in `onSubmitAsync` right after the `await`.
-- Never pass callbacks into the mutation hook. It takes no options (see the api-layer Rule doc).
+- Call the mutation hook with no arguments and keep every UI effect in the form. It takes no options (see the api-layer Rule doc).
 
 ## Server errors
 

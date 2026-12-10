@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Write Rule docs into `docs/agents/frontend/` of the current project, filled in for its choices, and point the agent instructions file at them. Rule docs say how code must look. Each one comes from a file in `templates/rules/` next to this SKILL.md.
 
-Work through the steps in order. Write nothing to the project until step 4 is approved.
+Work through the steps in order. Write nothing to the project until the drafts in step 5 are approved.
 
 ## 1. Explore and detect
 
@@ -42,16 +42,21 @@ Ask one question at a time, in this order. Offer the detected value as the defau
 7. `reducedMotion`: `yes` or `no`.
 8. `appRoot` when `placement=in-app`, or `scope` (npm scope such as `@acme`) when `placement=package-per-feature`.
 9. `e2eBaseUrl`: the URL of the seeded e2e test environment, such as `http://localhost:5173`.
+10. `pointerFile`, only when the repo root has neither `CLAUDE.md` nor `AGENTS.md`: which of the two to create. Otherwise take `CLAUDE.md` if it exists, else `AGENTS.md`, without asking.
 
 Take `polymorphism` from detection without asking. If it was not detected, use `asChild`.
 
 Locked Concerns get no question: TanStack Router, TanStack Query, axios, TanStack Form, Tailwind with `cn()` and CVA, shadcn/ui, Zustand, React Compiler, Vitest, React Testing Library, MSW, Playwright and Biome.
 
-Then run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema`, `msw2`, `msw3` and `vitestProjects`, and lists missing dependencies.
+Done when: every question has an answer, and `polymorphism` and `pointerFile` are set.
 
-Done when: every question has an answer, `polymorphism` is set, and every Preflight flag is `yes` or `no`.
+## 3. Preflight
 
-## 3. Render
+Run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema`, `msw2`, `msw3` and `vitestProjects`, and lists missing dependencies.
+
+Done when: every Preflight flag is `yes` or `no` and every missing dependency is listed.
+
+## 4. Render
 
 Render each of the eight templates in `templates/rules/` with the answers and Preflight flags, following [reference/placeholders.md](reference/placeholders.md). The output file name is the template file name, placed in `docs/agents/frontend/` at the repo root.
 
@@ -63,39 +68,49 @@ On a re-run, sort each rendered doc by comparing the stamp version of the existi
 
 Done when: every rendered doc starts with its `<!-- frontend-rules: <topic> v<N> -->` stamp and contains no `{{`, no `<!-- if` and no `<!-- end -->`, and on a re-run every doc is sorted as new, out of date or up to date.
 
-## 4. Show drafts and confirm
-
-Pick the pointer file: `CLAUDE.md` if it exists, else `AGENTS.md`. If neither exists, ask the user which one to create. Create only that one.
+## 5. Show drafts and confirm
 
 Build `biome.json` as in [reference/biome.md](reference/biome.md) without writing it yet.
 
-Render the Scaffold files as in [reference/scaffold.md](reference/scaffold.md) without writing them yet, and sort them into created and skipped.
+Render the Scaffold files as in [reference/scaffold.md](reference/scaffold.md) without writing them yet. Sort them into created (not on disk) and skipped (already on disk, whatever their stamp, on a first run or a re-run).
 
-List every file you will write or edit: each Rule doc, `setup.json`, `violations.md` for an existing project, `biome.json` (the full file if new, else the diff and every conflict), each Scaffold file to create, each skipped Scaffold file, the `.gitignore` line for `e2e/.auth/`, and the pointer file. Show each rendered Rule doc and the pointer section. On a re-run, list only new and out-of-date docs; for each out-of-date doc show its diff instead of the full render and ask for approval one doc at a time, since approving overwrites the user's local edits in it. Scaffold files that already exist are never shown as diffs and never rewritten on a re-run, whatever their stamp; list them as skipped. Let the user edit or drop items, then apply their changes.
+List every file you will write or edit:
+
+- each Rule doc, with its full render
+- `setup.json`
+- `violations.md`, for an existing project
+- `biome.json` with its path: the full file if new, else the diff and every conflict
+- each Scaffold file to create, and each skipped Scaffold file
+- the `.gitignore` line for `e2e/.auth/`
+- `pointerFile`, with the pointer section from step 9
+
+On a re-run, list only new and out-of-date Rule docs. Show each out-of-date doc as its diff and ask for approval one doc at a time, since approving overwrites the user's local edits in it.
+
+Let the user edit or drop items, then apply their changes.
 
 Done when: the user has approved the list.
 
-## 5. Write Rule docs
+## 6. Write Rule docs
 
 Write each approved Rule doc to `docs/agents/frontend/` at the repo root. On a re-run, write only approved new and out-of-date docs; keep every other doc byte for byte.
 
 Done when: each approved doc exists on disk and a search of the folder for `{{` and `<!-- if` finds nothing.
 
-## 5b. Write and prove biome.json
+## 7. Write and prove biome.json
 
 Write or merge the approved `biome.json`, then prove its rules work, both as in [reference/biome.md](reference/biome.md).
 
 Done when: Biome fails on the planted cross-Feature and `axios` imports, the probe files are gone, and Biome reports only the baseline diagnostics.
 
-## 5c. Write Scaffold files
+## 8. Write Scaffold files
 
 Write each approved Scaffold file that does not exist yet and add the `.gitignore` line, as in [reference/scaffold.md](reference/scaffold.md). Never change an existing Scaffold file, on a first run or a re-run.
 
 Done when: each approved Scaffold file exists, and every file that existed before is unchanged.
 
-## 6. Write the pointer
+## 9. Write the pointer
 
-In the pointer file, write this section. If a `## Frontend rules` section already exists, replace it in place, from its heading up to the next `## ` heading or the end of the file. Otherwise append it.
+In `pointerFile`, write this section. If a `## Frontend rules` section already exists, replace it in place, from its heading up to the next `## ` heading or the end of the file. Otherwise append it.
 
 ```markdown
 ## Frontend rules
@@ -114,9 +129,9 @@ Before writing frontend code, read the relevant Rule doc in `docs/agents/fronten
 
 Keep one line per Rule doc in `docs/agents/frontend/` (on a re-run this includes docs left alone) and drop lines for docs the user dropped. Use the path relative to the pointer file.
 
-Done when: the pointer file has exactly one `## Frontend rules` section listing every written doc.
+Done when: `pointerFile` has exactly one `## Frontend rules` section listing every written doc.
 
-## 7. Write the Setup answers
+## 10. Write the Setup answers
 
 Write `docs/agents/frontend/setup.json` next to the Rule docs:
 
@@ -159,13 +174,13 @@ Use `scope` instead of `appRoot` in package mode. `templates` maps each written 
 
 Done when: `setup.json` holds every answer, every Preflight flag and one version per written doc.
 
-## 7b. Violation report
+## 11. Violation report
 
 When the project already has source files (anything under the source root besides what shadcn and Vite create), build the Violation report as in [reference/violations.md](reference/violations.md). It writes only `docs/agents/frontend/violations.md`, replacing any old one, and changes no code.
 
 Done when: `violations.md` lists every Biome finding and grep match grouped by Rule doc, plus Biome conflicts, skipped Scaffold files and missing dependencies, and the source checksums match apart from Scaffold files written this run.
 
-## 8. Summary
+## 12. Summary
 
 Tell the user in a few lines which files were written or edited, which items they dropped, every Biome conflict, the Scaffold files created and skipped, any missing dependencies with their install command, any missing Primitives with their `shadcn add` command, the Vitest `test` block if `vite.config.*` lacks it, in package mode the per-package installs, `exports` entries and Vitest configs from [reference/scaffold.md](reference/scaffold.md), and the defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`. If a Violation report was written, add its path and the finding count per Rule doc.
 

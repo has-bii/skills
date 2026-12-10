@@ -95,7 +95,7 @@ Field (vertical stack)
 - Label and description are optional. The error takes the description's place; never show both.
 - `showAsterisk?: boolean` (default `false`) renders `<span aria-hidden className="text-destructive">*</span>` inside `FieldLabel`, only when there is a label, and sets `aria-required` on the control.
 - A field without a label passes an `aria-label` to the control.
-- Never use a placeholder as the only label.
+- Give every control a visible label or an `aria-label`; a placeholder never stands in for one.
 
 <!-- if responsive=mobile-first -->
 ## Responsive

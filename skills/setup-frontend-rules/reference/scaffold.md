@@ -4,7 +4,7 @@ Scaffold files are Shared-layer source files that the Rule docs depend on. Their
 
 ## 1. Where each file goes
 
-Each source folder in `templates/scaffold/` maps to a destination. In package mode, `<app>` is each frontend app folder found in step 1 (such as `apps/web`):
+Each source folder in `templates/scaffold/` maps to a destination. In package mode, `<app>` is each frontend app folder found in step 1 of SKILL.md (such as `apps/web`):
 
 | Source folder | in-app | package-per-feature |
 |---|---|---|

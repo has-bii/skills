@@ -6,7 +6,7 @@ How to list every place an existing project breaks its Rule docs. This step only
 
 ## 1. Biome findings
 
-Run `biome lint --reporter=json` on each source root with the written `biome.json`, after the probe folders are gone. Keep every diagnostic: file, line, category. Map the category to a Rule doc:
+Run `biome lint --reporter=json` from the config folder `C` (see [biome.md](biome.md)) on each source root, after the probe folders are gone. Keep every diagnostic: file, line, category. Map the category to a Rule doc:
 
 | Category | Rule doc |
 |---|---|
