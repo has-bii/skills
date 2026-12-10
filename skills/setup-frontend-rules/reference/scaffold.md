@@ -21,7 +21,7 @@ The files:
 - `core/lib/api-client.ts`: the axios instance `api` and `onUnauthorized`, plus `api-client.test.ts`, the `onUnauthorized` test
 - `ui/lib/toast-error.ts`: `toastError`
 - `ui/components/error-alert.tsx`, `page-error.tsx`, `page-not-found.tsx`
-- `ui/components/form/`: the Form kit (`form-hook.tsx`, `form.tsx`, `submit-button.tsx`, `alert-form.tsx`, `text-field.tsx`, `password-field.tsx`, `select-field.tsx`, `error-text.tsx`) and `form-kit.test.tsx`, the Form kit tests
+- `ui/components/form/`: the Form kit (`form-context.ts`, `form-hook.tsx`, `form.tsx`, `submit-button.tsx`, `alert-form.tsx`, `text-field.tsx`, `password-field.tsx`, `select-field.tsx`, `error-text.tsx`) and `form-kit.test.tsx`, the Form kit tests
 - `core/testing/`: `server.ts` (MSW server and the session handler), `setup-tests.ts` (jest-dom, MSW lifecycle, jsdom polyfills)
 - `app/setup/auth.ts`: `registerAuthHandlers(queryClient, router)`, which registers `onUnauthorized` to clear the query cache and navigate to `SIGN_IN_PATH` (`/sign-in`), plus `auth.test.ts`. Setup does not edit the entry file
 - `app/testing/test-utils.tsx`: `renderRoute`, `renderWithProviders`, `createTestQueryClient`

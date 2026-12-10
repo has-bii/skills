@@ -1,4 +1,4 @@
-// frontend-rules: password-field v1
+// frontend-rules: password-field v2
 <!-- if iconLib=lucide-react -->
 import { EyeIcon, EyeOffIcon } from "lucide-react"
 <!-- end -->
@@ -9,7 +9,7 @@ import { useStore } from "@tanstack/react-form"
 import type { ComponentProps } from "react"
 import { useState } from "react"
 import { errorText } from "{{ui}}/components/form/error-text"
-import { useFieldContext, useFormContext } from "{{ui}}/components/form/form-hook"
+import { useFieldContext, useFormContext } from "{{ui}}/components/form/form-context"
 import { Field, FieldDescription, FieldError, FieldLabel } from "{{primitives}}/field"
 import {
   InputGroup,

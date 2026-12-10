@@ -1,4 +1,4 @@
-<!-- frontend-rules: forms v1 -->
+<!-- frontend-rules: forms v2 -->
 # Forms
 
 All forms use TanStack Form through the **form kit**, with the endpoint's schema as the validator and the Feature's mutation hook for submission.
@@ -8,10 +8,11 @@ All forms use TanStack Form through the **form kit**, with the endpoint's schema
 The Shared layer has one `createFormHook` setup. Forms import `useAppForm` from it and never call `useForm` or render `form.Field` themselves.
 
 ```tsx
-// {{ui}}/components/form/form-hook.tsx
+// {{ui}}/components/form/form-context.ts
 export const { fieldContext, formContext, useFieldContext, useFormContext } =
   createFormHookContexts()
 
+// {{ui}}/components/form/form-hook.tsx
 export const { useAppForm } = createFormHook({
   fieldContext,
   formContext,
@@ -20,6 +21,7 @@ export const { useAppForm } = createFormHook({
 })
 ```
 
+- Kit components import the contexts from `form-context.ts`, never from `form-hook.tsx`; only `form-hook.tsx` imports the components. This keeps the kit free of import cycles. If the kit predates `form-context.ts` (contexts still exported from `form-hook.tsx`), move them into `form-context.ts` when you next touch the kit.
 - Every input goes through a registered field component. If the input type you need is missing, add a field component to the kit and register it. Don't hand-wire a Primitive inside a Feature form.
 - The one exception is a read-only display value (for example, an email that can't be changed), which may use the Primitives directly.
 - Field components:

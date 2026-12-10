@@ -1,6 +1,6 @@
-// frontend-rules: submit-button v1
+// frontend-rules: submit-button v2
 import { useStore } from "@tanstack/react-form"
-import { useFormContext } from "{{ui}}/components/form/form-hook"
+import { useFormContext } from "{{ui}}/components/form/form-context"
 import { Button } from "{{primitives}}/button"
 import { Spinner } from "{{primitives}}/spinner"
 

@@ -1,6 +1,6 @@
-// frontend-rules: form v1
+// frontend-rules: form v2
 import type { ComponentProps } from "react"
-import { useFormContext } from "{{ui}}/components/form/form-hook"
+import { useFormContext } from "{{ui}}/components/form/form-context"
 
 type FormProps = Omit<ComponentProps<"form">, "onSubmit" | "noValidate">
 
