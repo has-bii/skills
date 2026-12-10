@@ -160,7 +160,8 @@ Post the summary as a bullet list, one bullet per item that applies:
 - Missing Primitives, with their `shadcn add` command.
 - Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists (the Vitest `test` block or its `setupFiles` entry, and in package mode the `exports` entries, workspace globs, Vitest configs, `@/features/*` tsconfig `paths` and `resolve.tsconfigPaths`), named by file with the text to paste.
 - Re-run setup after adding a Feature, so it gets its Boundary override.
-- The defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`.
+- The line to add to the entry file, `registerAuthHandlers(queryClient, router)` from `setup/auth.ts`.
+- The defaults to adjust in `testing/server.ts`, `e2e/auth.setup.ts` and `setup/auth.ts` (`SIGN_IN_PATH`, `/sign-in`).
 - The Violation report path and its finding count per Rule doc, if one was written.
 
 Done when: the summary is posted.
