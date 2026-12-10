@@ -7,7 +7,7 @@ _Avoid_: rule skill, guide
 
 **Setup skill**: The one skill a user runs per project. It asks about each open Concern, writes the Rule docs and lint config, and adds a pointer in AGENTS.md/CLAUDE.md. Re-running it updates Rule docs that have fallen behind.
 
-**Concern**: One technical decision area that has a library choice (forms, schema validation, client state, package manager…). A Concern is either *locked* (one option, no question) or *open* (setup asks).
+**Concern**: One technical decision area that has a library choice (forms, schema validation, client state, package manager…). A Concern is either *locked* (one option, no question) or *open* (setup asks). An open Concern's answer may be *detected* from the project and offered as the default.
 
 **Primitive**: A generic UI building block from the project's UI kit (shadcn/ui in v1) that knows nothing about the domain. Feature components are built from Primitives.
 
@@ -30,3 +30,11 @@ _Avoid_: shell, host
 **Form kit**: The Shared set of field and form components that every form is built from. Feature forms use the kit and never wire Primitives into a form by hand.
 
 **Error surface**: The place on screen where a failed action shows its error: the form's alert, an inline alert in an open dialog, or the route's error page. An action with no Error surface reports its error with a toast.
+
+**Scaffold file**: A Shared-layer source file the Setup skill writes because a Rule doc depends on it (the Form kit, the error helpers, test utilities). Setup only creates a Scaffold file when it's missing and never overwrites one.
+
+**Setup answers**: The saved record of everything the Setup skill asked, detected and rendered for a project. A re-run reads it so only new questions get asked.
+
+**Preflight**: The step where the Setup skill checks the project's installed library versions, so that Rule docs and Scaffold files match what's actually installed.
+
+**Violation report**: The list of places where an existing project breaks its Rule docs, written by the Setup skill without changing any code.
