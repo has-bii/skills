@@ -33,6 +33,7 @@ Record every package below that is not installed. The summary and the violation 
 - `clsx` and `tailwind-merge` exist to build `cn()`. Skip both when the project already has it another way: the `cn` package is installed (Step 1 rule 1), or a project source file exports a `cn` function (for example `src/lib/utils.ts` or the `ui` package). Record them only when neither is true.
 - When `schemaLib` is `valibot` and `valibotStandardSchema` is `no`, also add `@tanstack/valibot-adapter` and `@tanstack/valibot-form-adapter` to dependencies.
 - Dev dependencies: `@tanstack/router-plugin`, `babel-plugin-react-compiler`, `@biomejs/biome`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `msw`, `@playwright/test`.
+  `@tanstack/router-plugin` is required, not optional: file-based routing is a fixed choice (see `project-structure.md`), and `renderRoute` needs the `routeTree.gen.ts` the plugin generates.
 
 Leave installing to the user: list the commands only.
 
