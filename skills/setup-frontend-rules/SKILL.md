@@ -147,7 +147,7 @@ Done when: `setup.json` holds every answer, every Preflight flag and one version
 
 When the project already has source files (anything under the source root besides what shadcn and Vite create, and besides files stamped `frontend-rules:` by an earlier run), build the Violation report as in [reference/violations.md](reference/violations.md). It writes only `docs/agents/frontend/violations.md`, replacing any old one, and changes no code.
 
-Done when: `violations.md` lists every Biome finding and grep match grouped by Rule doc, plus Biome conflicts, skipped Scaffold files and missing dependencies, and the source checksums match apart from Scaffold files written this run.
+Done when: `violations.md` lists every Biome finding and grep match grouped by Rule doc, plus Features without a Boundary override, Biome conflicts, skipped Scaffold files and missing dependencies, and the source checksums match apart from Scaffold files written this run.
 
 ## 12. Summary
 
@@ -158,7 +158,8 @@ Post the summary as a bullet list, one bullet per item that applies:
 - Scaffold files created and skipped.
 - Missing dependencies, with their install command (in package mode, one per package).
 - Missing Primitives, with their `shadcn add` command.
-- Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists (the Vitest `test` block or its `setupFiles` entry, and in package mode the `exports` entries, workspace globs and Vitest configs), named by file with the text to paste.
+- Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists (the Vitest `test` block or its `setupFiles` entry, and in package mode the `exports` entries, workspace globs, Vitest configs, `@/features/*` tsconfig `paths` and `resolve.tsconfigPaths`), named by file with the text to paste.
+- Re-run setup after adding a Feature, so it gets its Boundary override.
 - The defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`.
 - The Violation report path and its finding count per Rule doc, if one was written.
 

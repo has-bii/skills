@@ -61,12 +61,7 @@ One file per operation, named verb-noun: `get-users.ts`, `get-user.ts`, `create-
 ```ts
 import { queryOptions } from '@tanstack/react-query'
 import { api } from '{{shared}}/lib/api-client'
-<!-- if placement=in-app -->
 import { usersKeys } from '@/features/users/api/query-keys'
-<!-- end -->
-<!-- if placement=package-per-feature -->
-import { usersKeys } from '{{scope}}/feature-users/api/query-keys'
-<!-- end -->
 
 export const getUsersResponseSchema = /* array of userSchema */
 export type GetUsersResponse = {{schemaLib-infer}}<typeof getUsersResponseSchema>

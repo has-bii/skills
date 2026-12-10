@@ -34,9 +34,12 @@ In package mode, each package ships source through subpath `exports`. `.tsx` fil
 |---|---|
 | `core` | `{ "./*": "./src/*.ts" }` |
 | `ui` | `{ "./components/*": "./src/components/*.tsx", "./lib/*": "./src/lib/*.ts", "./hooks/*": "./src/hooks/*.ts" }` |
-| each Feature | `{ "./*": "./src/*.ts" }`, plus `"./components/*": "./src/components/*.tsx"` when it has components |
 
 When `packages/core/package.json` or `packages/ui/package.json` is missing, or has no `exports`, list the entry in the summary as a manual edit, and leave every existing `package.json` as it is. The same goes for the workspace globs in the root `package.json`, which must cover `packages/*` and `packages/features/*`. Use a single string target for each export: Vite only tries the first entry of an array.
+
+Features are not imported by package name, so Feature packages need no `exports`. They are reached through the `@/features/*` path alias, which the scaffolded `tsconfig.base.json` maps. Packages that extend it inherit the mapping. TypeScript doesn't merge `paths` from an extended tsconfig, so each `<app>` tsconfig, which sets its own `@/*`, repeats it, relative to the app folder: `{ "@/*": ["./src/*"], "@/features/*": ["../../packages/features/*/src/*"] }` for an app at `apps/<name>`.
+
+Vite and Vitest resolve it with `resolve: { tsconfigPaths: true }`, which reads each file's own tsconfig. The shared Vitest config sets it; each app's `vite.config.ts` needs it too. When the installed Vite's config schema has no `resolve.tsconfigPaths`, list the `vite-tsconfig-paths` plugin instead. For each existing `tsconfig.base.json`, app tsconfig or Vite config whose mapping is missing, list the entry as a manual edit and leave the file as it is. Never overwrite an existing mapping.
 
 ## 2. Render
 
@@ -94,6 +97,6 @@ When a `test` block exists but its `setupFiles` is missing or doesn't include th
 In package mode, `core` and `ui` get their `vitest.config.ts` from the scaffold, merging `sharedTestConfig` from `<scope>/config-vitest/vitest.shared`. For each app and each Feature package without a Vitest config, list the one to add (an existing config gets the `setupFiles` check above):
 
 - `<app>`: the `test` block with `setupFiles: './src/testing/setup-tests.ts'`, the app's own setup from `app-package/`.
-- Each Feature package: a `vitest.config.ts` like `packages/ui/vitest.config.ts` (`setupFiles: ["<scope>/core/testing/setup-tests"]`), a `tsconfig.json` extending `<scope>/config-typescript/tsconfig.base.json` (add `"@testing-library/jest-dom/vitest"` to `types` when it has component tests), and its default MSW handlers in `src/testing/handlers.ts`, exported as `<scope>/feature-<name>/testing/handlers`. Each app's `testing/setup-tests.ts` adds them with `server.use(...)`.
+- Each Feature package: a `vitest.config.ts` like `packages/ui/vitest.config.ts` (`setupFiles: ["<scope>/core/testing/setup-tests"]`), a `tsconfig.json` extending `<scope>/config-typescript/tsconfig.base.json` that sets no `paths` of its own (add `"@testing-library/jest-dom/vitest"` to `types` when it has component tests), and its default MSW handlers in `src/testing/handlers.ts`, imported as `@/features/<name>/testing/handlers`. Each app's `testing/setup-tests.ts` adds them with `server.use(...)`.
 
 Once the installs and the `test` block are in place, `vitest run` passes on a fresh app (in package mode, from `packages/ui` and `packages/core`): the Form kit tests and the `onUnauthorized` test. `renderRoute` needs `src/routeTree.gen.ts`, which the TanStack Router plugin generates once the first route exists. The scaffold's `SESSION_PATH` in `testing/server.ts` and the sign-in steps in `e2e/auth.setup.ts` are defaults for the user to adjust; say so in the summary.

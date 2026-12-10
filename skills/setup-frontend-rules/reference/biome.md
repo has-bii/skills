@@ -40,8 +40,9 @@ Build one options object, `R`, and put it where the base has `"{{restrictedImpor
 
 `R.patterns`:
 
-- `{ "group": ["./*", "../*", "./**", "../**"], "message": "Import through the alias or package name, not a relative path" }`
+- `{ "group": ["./*", "../*", "./**", "../**"], "message": "Import through the alias, not a relative path" }`
 - `{ "group": ["react-icons/**"], "message": "Use <iconLib>" }` unless `iconLib` is `react-icons`
+- Package mode only: `{ "group": ["<scope>/feature-*", "<scope>/feature-*/**"], "message": "Import Features through @/features/<name>, not the package name" }`
 
 Then add the user's own entries (see Merge) after ours.
 
@@ -59,15 +60,15 @@ In-app (`placement=in-app`):
 4. `S/lib/api-client.ts`: rule 3's options without the `axios` path.
 5. `S/components/form/**`: rule 3's options without the `@tanstack/react-form` path.
 
-Package mode (`placement=package-per-feature`, `scope` such as `@acme`):
+Package mode (`placement=package-per-feature`, `scope` such as `@acme`). Features are imported as `@/features/<name>/...` everywhere, and `R` already bans their package names:
 
-1. `packages/features/**`: `R + { "group": ["<scope>/feature-*", "<scope>/feature-*/**"], "message": "A feature package never imports another feature package" }`.
-2. For each package folder `F` in `packages/features/`, with package name `<scope>/feature-<name>` from its `package.json`: `packages/features/F/**`: `R + { "group": ["<scope>/feature-*", "<scope>/feature-*/**", "!<scope>/feature-<name>", "!<scope>/feature-<name>/**"], ... }`.
-3. `packages/{ui,core}/**`: `R + { "group": ["<scope>/feature-*", "<scope>/feature-*/**"], "message": "ui and core never import feature packages" }`.
+1. `packages/features/**`: `R + { "group": ["@/features/**", "@/routes/**", "@/app/**"], "message": "A Feature imports only itself and the Shared layer" }`.
+2. For each package folder `F` in `packages/features/`: `packages/features/F/**`: `R + { "group": ["@/features/**", "!@/features/F/**", "@/routes/**", "@/app/**"], "message": "A Feature imports only itself and the Shared layer" }`.
+3. `packages/{ui,core}/**`: `R + { "group": ["@/features/**", "@/routes/**", "@/app/**"], "message": "ui and core never import Features or the App layer" }`.
 4. `packages/core/src/lib/api-client.ts`: rule 3's options without the `axios` path.
 5. `packages/ui/src/components/form/**`: rule 3's options without the `@tanstack/react-form` path.
 
-Rule 1 fails closed: a new Feature's imports of its own files fail until its override from rule 2 exists. Tell the user to re-run setup or copy a rule 2 override after adding a Feature.
+In both modes, rule 2 is the Feature's Boundary override. `noRestrictedImports` only sees the import string and globs can't capture the importer's Feature, so no single rule can say "only your own Feature": each Feature needs its own. Rule 1 fails closed: a new Feature's imports of its own files fail until its rule 2 override exists. Before merging, note every Feature folder that the existing config gave no rule 2 override, for the Violation report. Tell the user to re-run setup after adding a Feature.
 
 ### Generated files
 
@@ -106,7 +107,7 @@ After writing:
    export const probeA = [axios, probeB]
    ```
 
-   In package mode import `<scope>/feature-zz-probe-b/probe` instead.
+   The same import works in package mode.
 3. Run Biome again. Pass when it reports `lint/style/noRestrictedImports` on both import lines of probe a. If either is missing, the config is wrong: fix it and repeat.
 4. Delete both probe folders and run Biome again. Pass when the diagnostics are the same set as the baseline (same category, file and line). The baseline may hold errors already in the project; report their count by rule in the summary.
 

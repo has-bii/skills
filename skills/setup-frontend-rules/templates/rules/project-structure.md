@@ -73,12 +73,10 @@ biome.json        # single root config with path overrides
 ```
 
 - The repo uses {{packageManager}} workspaces + Turborepo.
-- Packages ship source and have no build step. Every package's `package.json` has:
-  ```json
-  { "name": "{{scope}}/feature-<name>", "exports": { "./*": "./src/*.ts", "./components/*": "./src/components/*.tsx" } }
-  ```
-  `.tsx` files live only under `components/`. Don't use array targets; Vite only tries the first. `{{scope}}/ui` maps `./components/*`, `./lib/*` and `./hooks/*` the same way.
-- Dependency direction: `apps → feature-* → ui, core`. A feature package never lists another `feature-*` package as a dependency. `ui` and `core` never depend on features.
+- Packages ship source and have no build step. Shared packages (`{{scope}}/ui`, `{{scope}}/core`) are imported by package name through subpath `exports`, such as `{ "./*": "./src/*.ts" }` for core; `{{scope}}/ui` maps `./components/*` to `.tsx` and `./lib/*`, `./hooks/*` to `.ts`. Don't use array targets; Vite only tries the first.
+- Features are imported through the `@/features/*` path alias, never by package name. The shared `tsconfig.base.json` maps it to `packages/features/*/src/*`; an app's tsconfig repeats the mapping next to its own `@/*`, since `paths` don't merge, and Vite and Vitest resolve it with `resolve.tsconfigPaths: true`. Each Feature package still has a `package.json` named `{{scope}}/feature-<name>`, and each app lists the Features it uses as dependencies.
+- An app's tsconfig also maps `@/*` to its own `src/*`. A package-per-feature app has no `src/features/` folder.
+- Dependency direction: `apps → features → ui, core`. A feature package never lists another `feature-*` package as a dependency. `ui` and `core` never depend on features.
 - Each package has its own `lint`, `test`, and `typecheck` scripts. Turborepo runs them.
 <!-- end -->
 
@@ -130,9 +128,9 @@ export const useSignIn = () => useMutation({ mutationFn: signIn })
 - Always import through `@/` (maps to `src/`), including within the same Feature: `@/features/auth/api/sign-in`.
 <!-- end -->
 <!-- if placement=package-per-feature -->
-- Inside an app, import through `@/` (maps to that app's `src/`).
-- Inside a package, import its own files by package name: `{{scope}}/feature-auth/hooks/use-session`.
-- Across packages, import by package name plus subpath: `{{scope}}/ui/components/ui/button`.
+- Import Features through `@/features/<name>/...` everywhere, including within the same Feature and from apps: `@/features/auth/hooks/use-session`. Never import a Feature by its package name.
+- Inside an app, import its own files through `@/` (maps to that app's `src/`).
+- Import the Shared layer by package name plus subpath: `{{scope}}/ui/components/ui/button`.
 <!-- end -->
 - **No barrel files** (`index.ts` that re-exports). Import the file that defines the thing.
 - Features never import other Features. The Shared layer never imports Features or the App layer.
@@ -168,8 +166,9 @@ These boundary rules are merged into the `biome.json` defined by project-standar
   - in shared folders (`src/{components,hooks,lib,schemas,types,testing}/**`): `@/features/*`, `@/routes/*`, `@/app/*`
 <!-- end -->
 <!-- if placement=package-per-feature -->
-  - in `packages/features/**`: `{{scope}}/feature-*` other than its own package
-  - in `packages/{ui,core}/**`: `{{scope}}/feature-*`
+  - everywhere: `{{scope}}/feature-*` (use `@/features/<name>`)
+  - in `packages/features/**`: `@/features/*` other than its own Feature, `@/routes/*`, `@/app/*`
+  - in `packages/{ui,core}/**`: `@/features/*`, `@/routes/*`, `@/app/*`
 <!-- end -->
 
 ## Before you finish
