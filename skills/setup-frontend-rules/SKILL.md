@@ -156,7 +156,7 @@ Post the summary as a bullet list, one bullet per item that applies:
 - Scaffold files created and skipped.
 - Missing dependencies, with their install command (in package mode, one per package).
 - Missing Primitives, with their `shadcn add` command.
-- Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists (the Vitest `test` block, and in package mode the `exports` entries, workspace globs and Vitest configs), named by file with the text to paste.
+- Manual edits: each one [reference/scaffold.md](reference/scaffold.md) lists (the Vitest `test` block or its `setupFiles` entry, and in package mode the `exports` entries, workspace globs and Vitest configs), named by file with the text to paste.
 - The defaults to adjust in `testing/server.ts` and `e2e/auth.setup.ts`.
 - The Violation report path and its finding count per Rule doc, if one was written.
 

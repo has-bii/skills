@@ -86,7 +86,12 @@ Leave installs and shadcn commands to the user: list them only. The Scaffold fil
 
 The tests need the Vitest `test` block from the testing Rule doc in `vite.config.ts` (or `vitest.config.ts`). When it is missing, list it in the summary as a manual edit, with the block to paste, and leave the Vite config as it is.
 
-In package mode, `core` and `ui` get their `vitest.config.ts` from the scaffold, merging `sharedTestConfig` from `<scope>/config-vitest/vitest.shared`. For each app and each Feature package without a Vitest config, list the one to add:
+When a `test` block exists but its `setupFiles` is missing or doesn't include the Scaffold file `setup-tests.ts`, that setup never runs. Leave the config as it is and list a manual edit in the summary that names the existing setup file, with two options:
+
+- Import the Scaffold setup from the existing setup file: add `import "<path>";` at its top, with the path relative to that file (from `src/setupTests.ts`, `./testing/setup-tests`). Recommend this when the existing file also starts an MSW server, so only one server runs.
+- Add `./src/testing/setup-tests.ts` to `setupFiles`, relative to the config's root, turning a string into an array.
+
+In package mode, `core` and `ui` get their `vitest.config.ts` from the scaffold, merging `sharedTestConfig` from `<scope>/config-vitest/vitest.shared`. For each app and each Feature package without a Vitest config, list the one to add (an existing config gets the `setupFiles` check above):
 
 - `<app>`: the `test` block with `setupFiles: './src/testing/setup-tests.ts'`, the app's own setup from `app-package/`.
 - Each Feature package: a `vitest.config.ts` like `packages/ui/vitest.config.ts` (`setupFiles: ["<scope>/core/testing/setup-tests"]`), a `tsconfig.json` extending `<scope>/config-typescript/tsconfig.base.json` (add `"@testing-library/jest-dom/vitest"` to `types` when it has component tests), and its default MSW handlers in `src/testing/handlers.ts`, exported as `<scope>/feature-<name>/testing/handlers`. Each app's `testing/setup-tests.ts` adds them with `server.use(...)`.
