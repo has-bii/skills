@@ -38,3 +38,5 @@ _Avoid_: shell, host
 **Preflight**: The step where the Setup skill checks the project's installed library versions, so that Rule docs and Scaffold files match what's actually installed.
 
 **Violation report**: The list of places where an existing project breaks its Rule docs, written by the Setup skill without changing any code.
+
+**Generated file**: A source file a tool wrote rather than the team: the shadcn Primitives and the `cn` helper file. Style rules don't apply to it, because the tool rewrites it and any style fixes would be lost. Boundary rules (what it may import) still apply.
