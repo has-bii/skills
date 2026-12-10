@@ -11,4 +11,14 @@ _Avoid_: rule skill, guide
 
 **Primitive**: A generic UI building block from the project's UI kit (shadcn/ui in v1) that knows nothing about the domain. Feature components are built from Primitives.
 
-**Feature**: A self-contained folder of domain code. A feature never imports from another feature; code that several features need lives in the shared layer, and only the app/routes layer combines features.
+**Feature**: A self-contained unit of domain code (a folder in the app, or a package in a monorepo). A Feature never imports from another Feature; code that several Features need lives in the Shared layer, and only the App layer combines Features.
+
+**Shared layer**: Domain-free code that any Feature or app may use: Primitives, shared components, hooks, helpers, field schemas, types. It never imports Features or the App layer.
+_Avoid_: common, utils
+
+**App layer**: The code that belongs to one runnable frontend app: app setup, routes, env config, app-wide stores. It is the only layer that combines Features.
+_Avoid_: shell, host
+
+**Repo topology**: The shape of the repo the Setup skill is writing into: single frontend app, several frontend apps, or a backend with one or several frontends. Setup asks for it first and suggests a Feature placement based on the answer.
+
+**Feature placement**: Where Features live: *in-app* (inside an app's source folder) or *package per feature* (each Feature is its own workspace package).
