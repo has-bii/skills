@@ -43,7 +43,7 @@ In package mode, each package ships source through subpath `exports`. `.tsx` fil
 
 When `packages/core/package.json` or `packages/ui/package.json` is missing, or has no `exports`, list the entry in the summary as a manual edit, and leave every existing `package.json` as it is. The same goes for the workspace globs in the root `package.json`, which must cover `packages/*` and `packages/features/*`. Use a single string target for each export: Vite only tries the first entry of an array.
 
-Features are not imported by package name, so Feature packages need no `exports`. They are reached through the `@/features/*` path alias, which the scaffolded `tsconfig.base.json` maps. Packages that extend it inherit the mapping. TypeScript doesn't merge `paths` from an extended tsconfig, so each `<app>` tsconfig, which sets its own `@/*`, repeats it, relative to the app folder: `{ "@/*": ["./src/*"], "@/features/*": ["../../packages/features/*/src/*"] }` for an app at `apps/<name>`.
+Features are not imported by package name, so Feature packages need no `exports`. They are reached through the `@/features/*` path alias, which the scaffolded `tsconfig.base.json` maps. Packages that extend it inherit the mapping. TypeScript doesn't merge `paths` from an extended tsconfig, so each `<app>` tsconfig, which sets its own `@/*`, repeats it, relative to the app folder, as `app-package-root/tsconfig.json` shows for an app at `apps/<name>`.
 
 Vite and Vitest resolve it with `resolve: { tsconfigPaths: true }`, which reads each file's own tsconfig. The shared Vitest config sets it; each app's `vite.config.ts` needs it too. When the installed Vite's config schema has no `resolve.tsconfigPaths`, list the `vite-tsconfig-paths` plugin instead. For each existing `tsconfig.base.json`, app tsconfig or Vite config whose mapping is missing (a missing app tsconfig is created from `app-package-root/`; an existing one also gets the template's missing `types` listed), list the entry as a manual edit and leave the file as it is. Never overwrite an existing mapping.
 
@@ -114,11 +114,7 @@ Once the installs and the `test` block are in place, `vitest run` passes on a fr
 
 ## 6. Package scripts
 
-In package mode, every package (`core`, `ui`, each app, each Feature) needs these scripts in its `package.json`, which Turborepo runs:
-
-```json
-{ "lint": "biome check .", "test": "vitest run", "typecheck": "tsc" }
-```
+In package mode, every package (`core`, `ui`, each app, each Feature) needs the `lint`, `test` and `typecheck` scripts from `feature-package/package.json` in its own `package.json`. Turborepo runs them.
 
 Apps also need `"test:e2e": "playwright test"`. Never edit an existing `package.json`: for each one missing a script, list a manual edit naming the file, with the exact `"scripts"` entries to paste (only the missing ones). Only a Feature's `package.json` is ever created (section 1); a missing `package.json` elsewhere is a manual edit too. For an existing `turbo.json` missing any of the `lint`, `typecheck` or `test` tasks, list the missing tasks from `repo-package/turbo.json` as a manual edit and leave the file as it is.
 
