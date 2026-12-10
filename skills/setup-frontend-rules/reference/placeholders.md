@@ -22,11 +22,11 @@ Inline form: `text<!-- if key=value -->, extra<!-- end -->.`
 - Keys are Setup answers (`placement`, `topology`, `schemaLib`, `packageManager`, `iconLib`, `responsive`, `reducedMotion`, `polymorphism`) and Preflight flags.
 - When `key` equals `value`, keep the content and delete only the two marker lines (or the two inline markers).
 - Otherwise delete the markers and everything between them.
-- A dropped block leaves no extra blank line: collapse runs of 2+ blank lines to one.
+- A dropped block leaves no extra blank line: collapse runs of 2+ blank lines outside code fences to one.
 
 ## 3. Replace `{{x}}`
 
-Replace each `{{name}}` with the Setup answer of that name. Derived helpers:
+Replace each `{{name}}` with the Setup answer of that name (any answer can appear, such as `{{appRoot}}`, `{{scope}}` or `{{packageManager}}`). Derived helpers:
 
 | Placeholder | in-app | package-per-feature |
 |---|---|---|

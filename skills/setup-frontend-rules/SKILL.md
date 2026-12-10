@@ -19,7 +19,7 @@ Read the project and record a detected value for each item below. Leave an item 
 | `topology` | Workspaces in root `package.json` or `pnpm-workspace.yaml`, number of apps with a `vite.config.*`, a backend folder or server package. Values: `single-frontend`, `several-frontends`, `backend-one-frontend`, `backend-several-frontends` |
 | `packageManager` | Lockfile: `bun.lock`/`bun.lockb` is `bun`, `pnpm-lock.yaml` is `pnpm`, `package-lock.json` is `npm`, `yarn.lock` is `yarn` |
 | `schemaLib` | `zod` or `valibot` in `package.json` dependencies |
-| `iconLib` | `iconLibrary` in `components.json`, else `lucide-react` or `@tabler/icons-react` in dependencies |
+| `iconLib` | `iconLibrary` in `components.json` mapped to its package (`lucide` is `lucide-react`, `tabler` is `@tabler/icons-react`), else `lucide-react` or `@tabler/icons-react` in dependencies |
 | `polymorphism` | shadcn base: `@base-ui/react` in dependencies or a `base-*` style in `components.json` is `render`; `@radix-ui/*` or `radix-ui` is `asChild` |
 | `appRoot` | Folder holding the frontend's `vite.config.*`, relative to the repo root (`.` for a single app) |
 
@@ -74,7 +74,7 @@ In the pointer file, write this section. If a `## Frontend rules` section alread
 
 Before writing frontend code, read the relevant Rule doc in `docs/agents/frontend/`:
 
-- `project-structure.md`: before adding files or folders, or adding imports between them.
+- `docs/agents/frontend/project-structure.md`: before adding files or folders, or adding imports between them.
 ```
 
 Add one line per written Rule doc, saying when to read it. Use the path relative to the pointer file.
