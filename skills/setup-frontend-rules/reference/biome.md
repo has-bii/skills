@@ -69,6 +69,16 @@ Package mode (`placement=package-per-feature`, `scope` such as `@acme`):
 
 Rule 1 fails closed: a new Feature's imports of its own files fail until its override from rule 2 exists. Tell the user to re-run setup or copy a rule 2 override after adding a Feature.
 
+### Generated files
+
+In both modes, append two more overrides after the ones above. They only turn rules off and never set `noRestrictedImports`, so boundary rules still apply. Let `P` be the Primitives folder and `U` the `cn` helper file, as paths relative to `C`:
+
+- `P`: in-app, `primitivesPath` with `@/` mapped to `S/` (such as `@/components/ui` to `S/components/ui`). In package mode, `packages/ui/src/components/ui`.
+- `U`: in-app, `aliases.utils` from `components.json` mapped the same way plus `.ts`, or `S/lib/utils.ts` with no `components.json`. In package mode, `packages/ui/src/lib/utils.ts`.
+
+1. `P/**`: `style.useImportType`, `style.useNamingConvention`, `style.useFilenamingConvention` and the Tailwind sort rule (`nursery.useTailwindSortedClasses`, or `nursery.useSortedClasses` on the fallback) set to `"off"`.
+2. `U`: `performance.noBarrelFile` set to `"off"`. Skip it when `U` doesn't exist.
+
 ## Merge
 
 With no config file, write the built config.

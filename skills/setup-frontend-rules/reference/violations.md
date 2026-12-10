@@ -6,6 +6,8 @@ How to list every place an existing project breaks its Rule docs. This step only
 
 Scaffold files from an earlier run are not the user's code. On a re-run, leave out every file whose line 1 holds a `frontend-rules:` stamp from the Biome findings and the grep checks; Scaffold files written this run are still checked.
 
+Generated files (the shadcn Primitives and the `cn` helper file) are exempt from style rules through the overrides in [biome.md](biome.md), so Biome leaves those findings out. The grep checks still run on them.
+
 ## 1. Biome findings
 
 Run `biome lint --reporter=json` from the config folder `C` (see [biome.md](biome.md)) on each source root, after the probe folders are gone. Keep every diagnostic: file, line, category. A file-level diagnostic with no line (such as `useFilenamingConvention`) gets line 1. Map the category to a Rule doc:
