@@ -1,0 +1,227 @@
+<!doctype html>
+<!-- PROTOTYPE for #31 — throwaway. Question: can the Biome merge edit the user's
+     biome.json(c) in place (keep comments, key order, indent, trailing commas)
+     instead of rewriting the whole file? Double-click to open. -->
+<html><head><meta charset="utf-8"><title>PROTOTYPE #31 — Biome merge in place</title>
+<style>
+body{font:14px system-ui;margin:16px;background:#fafafa}
+h1{font-size:18px;margin:0 0 4px} .warn{color:#a40;font-weight:600}
+.tabs button{margin:2px;padding:6px 10px;border:1px solid #888;background:#fff;cursor:pointer}
+.tabs button.on{background:#222;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+textarea,pre{width:100%;box-sizing:border-box;font:12px ui-monospace,monospace;height:430px;overflow:auto;background:#fff;border:1px solid #ccc;padding:6px;margin:0;white-space:pre}
+h3{margin:6px 0;font-size:13px}
+.add{background:#dfd}.del{background:#fdd}
+#notes{background:#fff;border:1px solid #ccc;padding:8px;margin-top:10px;white-space:pre-wrap;font:12px ui-monospace,monospace}
+.why{background:#ffe;border:1px solid #cc8;padding:8px;margin-top:8px}
+</style></head><body>
+<h1>PROTOTYPE #31 — Biome merge: edit in place vs rewrite</h1>
+<div class="warn">Throwaway. Not production. Lives on branch prototype/31-biome-merge-in-place only.</div>
+<div class="tabs" id="tabs"></div>
+<div class="why" id="why"></div>
+<div class="grid">
+ <div><h3>User's file (editable — free play)</h3><textarea id="src"></textarea></div>
+ <div><h3>Today: parse → merge → JSON.stringify (diff vs input)</h3><pre id="rw"></pre></div>
+ <div><h3>Proposed: in-place edits (diff vs input)</h3><pre id="ip"></pre></div>
+</div>
+<h3>State: edit list + conflicts (recomputed on every keystroke)</h3>
+<div id="notes"></div>
+
+<script>
+// ---------- "built config" (what the skill wants set; R trimmed for the demo) ----------
+const BUILT = {
+  linter:{enabled:true,rules:{
+    correctness:{noUnusedImports:"error",noUnusedVariables:"error"},
+    suspicious:{noExplicitAny:"error",noConsole:"error"},
+    style:{noDefaultExport:"error",noEnum:"error",
+      noRestrictedImports:{level:"error",options:{paths:{axios:"Use the api client from lib/api-client"}}}}
+  }},
+  overrides:[
+    {includes:["**/*.config.*","**/routes/**"],linter:{rules:{style:{noDefaultExport:"off"}}}},
+    {includes:["src/features/**"],linter:{rules:{style:{noRestrictedImports:{level:"error"}}}}}
+  ]
+};
+
+// ---------- tiny JSONC parser with offsets ----------
+function parse(t){let i=0;
+  function ws(){for(;;){if(/\s/.test(t[i]||''))i++;else if(t.startsWith('//',i)){while(i<t.length&&t[i]!='\n')i++}
+    else if(t.startsWith('/*',i)){i=t.indexOf('*/',i+2);if(i<0)throw Error('unterminated comment');i+=2}else break}}
+  function str(){const s=i;i++;while(t[i]!='"'){if(t[i]=='\\')i++;i++;if(i>t.length)throw Error('bad string')}i++;return{s,e:i,v:JSON.parse(t.slice(s,i))}}
+  function val(){ws();const s=i,c=t[i];
+    if(c=='{'){i++;const props=[];ws();
+      while(t[i]!='}'){ws();if(t[i]=='}')break;const k=str();ws();if(t[i++]!=':')throw Error('expected : at '+i);const v=val();props.push({key:k.v,ks:k.s,v});ws();if(t[i]==',')i++;ws()}
+      i++;return{type:'obj',s,e:i,props}}
+    if(c=='['){i++;const items=[];ws();
+      while(t[i]!=']'){const v=val();items.push(v);ws();if(t[i]==',')i++;ws()}
+      i++;return{type:'arr',s,e:i,items}}
+    if(c=='"'){const r=str();return{type:'lit',s,e:r.e,v:r.v}}
+    const m=/^(true|false|null|-?\d+(\.\d+)?([eE][+-]?\d+)?)/.exec(t.slice(i));if(!m)throw Error('unexpected '+JSON.stringify(c)+' at '+i);
+    i+=m[0].length;return{type:'lit',s,e:i,v:JSON.parse(m[0])}}
+  const r=val();return r}
+function toJS(n){return n.type=='obj'?Object.fromEntries(n.props.map(p=>[p.key,toJS(p.v)])):n.type=='arr'?n.items.map(toJS):n.v}
+
+// ---------- formatting detection ----------
+function lineStart(t,o){return t.lastIndexOf('\n',o-1)+1}
+function indentAt(t,o){const ls=lineStart(t,o);return /^[ \t]*/.exec(t.slice(ls))[0]}
+function unit(t){const m=/\n([ \t]+)\S/.exec(t);return m?m[1]:'  '}
+function fmt(v,ind,u){ // JSON.stringify at the file's indent unit; short arrays/objects inline like Biome
+  const one=JSON.stringify(v);if(one.length<=60||typeof v!='object')return one.replace(/,(?=["{\[\w-])/g,', ').replace(/":/g,'": ').replace(/^\{/,'{ ').replace(/\}$/,' }').replace(/^\{ \}$/,'{}');
+  return JSON.stringify(v,null,u).split('\n').map((l,k)=>k?ind+l:l).join('\n')}
+
+// ---------- merge semantics (from reference/biome.md) ----------
+const lvl=v=>typeof v=='string'?{level:v}:v;
+const sameRule=(a,b)=>JSON.stringify(lvl(a))===JSON.stringify(lvl(b));
+const isRuleLeaf=p=>p[0]=='linter'&&p[1]=='rules'&&p.length==4;
+function plan(userJS,built){ // -> list of {path, value} edits + conflicts
+  const edits=[],conflicts=[];
+  (function walk(u,b,p){
+    for(const k of Object.keys(b)){const path=[...p,k],bv=b[k],uv=u&&typeof u=='object'?u[k]:undefined;
+      if(k=='overrides'&&p.length==0){
+        bv.forEach(o=>{const idx=(uv||[]).findIndex(x=>JSON.stringify(x.includes)==JSON.stringify(o.includes));
+          if(idx<0)edits.push({op:'insertOverride',value:o,ours:true});
+          else if(JSON.stringify(uv[idx])!=JSON.stringify(o)){edits.push({op:'set',path:['overrides',idx],value:o});conflicts.push(`overrides[${o.includes}]: replaced`)}});
+        continue}
+      if(isRuleLeaf(path)){ if(uv===undefined)edits.push({op:'set',path,value:bv});
+        else if(!sameRule(uv,bv)){edits.push({op:'set',path,value:bv});conflicts.push(`${path.join('.')}: ${JSON.stringify(uv)} -> ${JSON.stringify(bv)}`)}
+        continue}
+      if(bv&&typeof bv=='object'&&!Array.isArray(bv)&&uv&&typeof uv=='object')walk(uv,bv,path);
+      else if(JSON.stringify(uv)!==JSON.stringify(bv)){edits.push({op:'set',path,value:bv});if(uv!==undefined)conflicts.push(`${path.join('.')}: ${JSON.stringify(uv)} -> ${JSON.stringify(bv)}`)}}
+  })(userJS,built,[]);
+  return{edits,conflicts}}
+
+// ---------- in-place applier: one edit at a time, re-parse after each ----------
+function find(root,path){let n=root,parent=null,depth=0;
+  for(const k of path){parent=n;
+    if(n.type=='obj'){const p=n.props.find(p=>p.key===k);if(!p)return{node:null,parent:n,missing:path.slice(depth)};n=p.v}
+    else if(n.type=='arr'){n=n.items[k];if(!n)return{node:null,parent,missing:path.slice(depth)}}
+    depth++}
+  return{node:n}}
+function applyOne(t,e){const root=parse(t),u=unit(t);
+  if(e.op=='insertOverride'){let r=root.props.find(p=>p.key=='overrides');
+    if(!r)return applyOne(t,{op:'set',path:['overrides'],value:[e.value]});
+    const arr=r.v;return insertInto(t,arr,null,e.value,u)}
+  const f=find(root,e.path);
+  if(f.node){const ind=indentAt(t,f.node.s);return t.slice(0,f.node.s)+fmt(e.value,ind,u)+t.slice(f.node.e)}
+  // build nested value for the missing tail, insert into deepest existing object
+  let v=e.value;for(let k=f.missing.length-1;k>0;k--)v={[f.missing[k]]:v};
+  return insertInto(t,f.parent,f.missing[0],v,u)}
+function insertInto(t,node,key,v,u){
+  const list=node.type=='obj'?node.props.map(p=>p.v):node.items;
+  const last=list[list.length-1];
+  const ind=last?indentAt(t,node.type=='obj'?node.props[node.props.length-1].ks:last.s):indentAt(t,node.s)+u;
+  const entry=(key!=null?JSON.stringify(key)+': ':'')+fmt(v,ind,u);
+  if(!last){ // empty {} / []
+    const close=indentAt(t,node.s);return t.slice(0,node.s+1)+'\n'+ind+entry+'\n'+close+t.slice(node.e-1)}
+  // after last value: keep an existing trailing comma, skip same-line comment
+  let at=last.e;const rest=t.slice(at);const tc=/^\s*,/.exec(rest);
+  if(tc){at+=tc[0].length;const lc=/^[ \t]*\/\/[^\n]*/.exec(t.slice(at));if(lc)at+=lc[0].length;
+    return t.slice(0,at)+'\n'+ind+entry+','+t.slice(at)}
+  const lc=/^[ \t]*\/\/[^\n]*/.exec(rest);
+  if(lc){return t.slice(0,at)+','+t.slice(at,at+lc[0].length)+'\n'+ind+entry+t.slice(at+lc[0].length)}
+  return t.slice(0,at)+',\n'+ind+entry+t.slice(at)}
+
+// ---------- today's behaviour ----------
+function rewrite(userJS,eds){const o=structuredClone(userJS);
+  for(const e of eds){if(e.op=='insertOverride'){(o.overrides??=[]).push(e.value);continue}
+    let n=o;for(const k of e.path.slice(0,-1))n=(n[k]??={});n[e.path.at(-1)]=e.value}
+  return JSON.stringify(o,null,2)+'\n'}
+
+// ---------- diff ----------
+function diff(a,b){a=a.split('\n');b=b.split('\n');const m=a.length,n=b.length,d=Array.from({length:m+1},()=>new Int32Array(n+1));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  let i=0,j=0,out=[],ch=0;const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  while(i<m||j<n){if(i<m&&j<n&&a[i]===b[j]){out.push('  '+esc(a[i]));i++;j++}
+    else if(j<n&&(i>=m||d[i][j+1]>=d[i+1][j])){out.push('<span class="add">+ '+esc(b[j])+'</span>');j++;ch++}
+    else{out.push('<span class="del">- '+esc(a[i])+'</span>');i++;ch++}}
+  return{html:out.join('\n'),ch}}
+
+// ---------- scenarios ----------
+const S={
+"1 · Comments + key order":{why:"User file has comments, a custom key order and tabs. Rewrite drops every comment (and fails on .jsonc outright with JSON.parse). In-place touches only the lines we own.",
+src:`{
+	// team formatter prefs — do not touch
+	"formatter": { "indentStyle": "tab", "lineWidth": 100 },
+	"files": { "includes": ["src/**", "!src/gen/**"] },
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"suspicious": {
+				"noConsole": "off" // we log in dev
+			}
+		}
+	}
+}
+`},
+"2 · Bare vs {level} (no conflict)":{why:'User wrote { "level": "error" } where we write "error". Same level → no edit at all, the user\'s form survives. Rewrite also keeps it, but rewrites everything else.',
+src:`{
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "correctness": { "noUnusedImports": { "level": "error" }, "noUnusedVariables": "error" },
+      "suspicious": { "noExplicitAny": "error", "noConsole": "error" },
+      "style": {
+        "noDefaultExport": "error",
+        "noEnum": "error",
+        "noRestrictedImports": { "level": "error", "options": { "paths": { "axios": "Use the api client from lib/api-client" } } }
+      }
+    }
+  },
+  "overrides": [
+    { "includes": ["**/*.config.*", "**/routes/**"], "linter": { "rules": { "style": { "noDefaultExport": "off" } } } },
+    { "includes": ["src/features/**"], "linter": { "rules": { "style": { "noRestrictedImports": { "level": "error" } } } } }
+  ]
+}
+`},
+"3 · Missing groups + empty objects":{why:"No linter.rules.style at all, an empty rules.correctness {}, no overrides. In-place must create nested objects at the right indent. Check the 4-space indent is copied.",
+src:`{
+    "$schema": "https://biomejs.dev/schemas/2.6.0/schema.json",
+    "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+    "linter": {
+        "enabled": true,
+        "rules": {
+            "recommended": true,
+            "correctness": {}
+        }
+    }
+}
+`},
+"4 · Overrides: replace one, keep user's":{why:"User has our routes override (differing) and one of their own. Ours is replaced in its slot; theirs stays. Note: biome.md says ours go first and user's after — in-place keeps the original slot order. Decide which you want.",
+src:`{
+  "linter": { "enabled": true, "rules": {} },
+  "overrides": [
+    // storybook stories need default exports
+    { "includes": ["**/*.stories.tsx"], "linter": { "rules": { "style": { "noDefaultExport": "off" } } } },
+    { "includes": ["**/*.config.*", "**/routes/**"], "linter": { "rules": { "style": { "noDefaultExport": "warn" } } } },
+  ]
+}
+`},
+"5 · .jsonc trailing commas":{why:"biome.jsonc with trailing commas and a same-line comment after the last member. Inserted members must not break the comma style or swallow the comment.",
+src:`{
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "suspicious": {
+        "noExplicitAny": "error", // keep
+      },
+    },
+  },
+}
+`}};
+const tabs=document.getElementById('tabs'),src=document.getElementById('src');
+Object.keys(S).forEach((k,ix)=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>load(k);tabs.append(b)});
+function load(k){[...tabs.children].forEach(b=>b.classList.toggle('on',b.textContent==k));
+  document.getElementById('why').textContent=S[k].why;src.value=S[k].src;run()}
+function run(){const t=src.value,notes=[];let rw,ip;
+  try{const root=parse(t),js=toJS(root),{edits,conflicts}=plan(js,BUILT);
+    let out=t;for(const e of edits)out=applyOne(out,e);
+    ip=diff(t,out);
+    try{JSON.parse(t);rw=diff(t,rewrite(js,edits))}catch{rw={html:'JSON.parse throws on this file (comments / trailing commas).\nToday\'s rewrite would need a JSONC parser and would still drop every comment.',ch:'n/a'}}
+    let ok='ok';try{const again=plan(toJS(parse(out)),BUILT);if(again.edits.length)ok='NOT IDEMPOTENT: '+JSON.stringify(again.edits)}catch(err){ok='OUTPUT DOES NOT PARSE: '+err.message}
+    notes.push('changed lines — rewrite: '+rw.ch+'   in-place: '+ip.ch,'re-merge of in-place output: '+ok,'',
+      'edits ('+edits.length+'):',...edits.map(e=>'  '+e.op+' '+(e.path?e.path.join('.'):'')+' = '+JSON.stringify(e.value)),'',
+      'conflicts ('+conflicts.length+'):',...conflicts.map(c=>'  '+c))}
+  catch(err){notes.push('parse error: '+err.message);ip={html:''};rw={html:''}}
+  document.getElementById('rw').innerHTML=rw.html;document.getElementById('ip').innerHTML=ip.html;
+  document.getElementById('notes').textContent=notes.join('\n')}
+src.oninput=run;load(Object.keys(S)[0]);
+</script></body></html>
