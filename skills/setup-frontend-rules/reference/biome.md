@@ -84,20 +84,21 @@ In both modes, append two more overrides after the ones above. They only turn ru
 
 With no config file, write the built config.
 
-With one, merge key by key into the existing file:
+With one, merge key by key and edit the existing file in place. Change only the keys we set: every comment, key order, indentation, quote and trailing-comma choice elsewhere stays as it was. Never reformat the file and never run `biome format` on it.
 
-- Every key the built config sets takes our value. Each place where the old value differed is a conflict. Compare rule values by level: a bare `"x"` equals `{ "level": "x" }` with no other keys, so `"off"` against `{ "level": "off" }` is no conflict; keep the user's form there. Record it as `path: old -> new`, such as `linter.rules.suspicious.noConsole: "off" -> "error"`.
+- Every key the built config sets takes our value. Each place where the old value differed is a Config conflict. Compare rule values by level: a bare `"x"` equals `{ "level": "x" }` with no other keys, so `"off"` against `{ "level": "off" }` is no Config conflict; leave the user's text there untouched. Record it as `path: old -> new`, such as `linter.rules.suspicious.noConsole: "off" -> "error"`. If the old value has a comment on its line or the line above, keep the comment and quote it: `linter.rules.suspicious.noConsole: "off" -> "error" (comment: "we log in dev")`.
 - Keys we don't set stay as they are: formatter, files, vcs, javascript, assist, other rules.
-- `noRestrictedImports`: rebuild it from `R`. Keep each user `paths` entry whose key we don't set and each user `patterns` entry that isn't one of ours, and add them after our entries in the base rule and in every override we write. A user `paths` entry for a key we set is a conflict.
-- `overrides`: an existing override whose `includes` equals one we generate is replaced and is a conflict if it differed. Keep every other override after ours. If a kept override sets `noRestrictedImports`, it replaces our options for its files; report it as a conflict.
+- A value we replace goes in the same place. A key the file lacks goes after the last member of its parent object, written expanded (one key per line) at the file's own indent unit. Match the file's comma style: if the parent's members end in a trailing comma, so does the new one.
+- `noRestrictedImports`: rebuild it from `R`. Keep each user `paths` entry whose key we don't set and each user `patterns` entry that isn't one of ours, and add them after our entries in the base rule and in every override we write. A user `paths` entry for a key we set is a Config conflict.
+- `overrides`: an existing override whose `includes` equals one we generate is replaced and is a Config conflict if it differed. Our overrides come first, in the order above, and every other override follows them in its original order, so a user override still wins over ours. Move a user override as a whole block, with its comments. If a kept override sets `noRestrictedImports`, it replaces our options for its files; report it as a Config conflict.
 
-Report every conflict to the user before writing, in step 5 of SKILL.md (Show drafts), and again in the summary.
+Report every Config conflict to the user before writing, in step 5 of SKILL.md (Show drafts), and again in the summary.
 
 ## Prove the rules work
 
 After writing:
 
-1. Run `biome lint --reporter=json` from `C` on `S` (in package mode, on `apps` and `packages`) and keep the diagnostics as the baseline (category, file and line).
+1. Run `biome lint --reporter=json` from `C` on `S` (in package mode, on `apps` and `packages`) and keep the diagnostics as the baseline (category, file and line). Biome marks the JSON reporter experimental: if its output doesn't parse or has no `diagnostics` list with `category` and `location.path` on each entry, switch to the default reporter (run without `--reporter`) and read each diagnostic's header line, `<file>:<line>:<col> lint/<group>/<rule>`. Use the reporter chosen here for every later run. If JSON fails in a later run, switch to the default reporter and start again from this step, so no step compares JSON results with text ones.
 2. Plant two temporary Features. In-app: `C/S/features/zz-probe-a/probe.ts` and `C/S/features/zz-probe-b/probe.ts`. Package mode: `packages/features/zz-probe-a/src/probe.ts` and `packages/features/zz-probe-b/src/probe.ts`. Probe b holds `export const probeB = 1`. Probe a holds:
 
    ```ts
