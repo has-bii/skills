@@ -15,12 +15,7 @@ Element.prototype.hasPointerCapture ??= () => false
 Element.prototype.releasePointerCapture ??= () => {}
 Element.prototype.getAnimations ??= () => []
 
-<!-- if msw=3 -->
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }))
-<!-- end -->
-<!-- if msw=1,2 -->
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }))
-<!-- end -->
 afterEach(() => {
   cleanup()
   server.resetHandlers()
