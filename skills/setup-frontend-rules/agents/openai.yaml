@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup frontend rules"
+  short_description: "Write frontend Rule docs for this Vite + React project"
+policy:
+  allow_implicit_invocation: false

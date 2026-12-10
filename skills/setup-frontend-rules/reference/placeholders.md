@@ -1,0 +1,45 @@
+# Rendering templates
+
+Render every file in `templates/rules/` yourself, in this order. Work on the text in memory and write the result only after the user approves the drafts.
+
+## 1. Strip template-only text
+
+- If the template has text above its first `<!-- frontend-rules:` stamp line (a "Setup inputs" header, a `---` rule, an opening code fence), drop it. The stamp is line 1 of the rendered doc.
+- Drop any "Notes for #10" paragraph and any closing code fence or `---` that follows the doc body.
+
+## 2. Resolve `<!-- if -->` blocks
+
+Block form:
+
+```
+<!-- if key=value -->
+...kept or dropped...
+<!-- end -->
+```
+
+Inline form: `text<!-- if key=value -->, extra<!-- end -->.`
+
+- Keys are Setup answers (`placement`, `topology`, `schemaLib`, `packageManager`, `iconLib`, `responsive`, `reducedMotion`, `polymorphism`) and Preflight flags.
+- When `key` equals `value`, keep the content and delete only the two marker lines (or the two inline markers).
+- Otherwise delete the markers and everything between them.
+- A dropped block leaves no extra blank line: collapse runs of 2+ blank lines to one.
+
+## 3. Replace `{{x}}`
+
+Replace each `{{name}}` with the Setup answer of that name. Derived helpers:
+
+| Placeholder | in-app | package-per-feature |
+|---|---|---|
+| `{{shared}}` | `@` | `{{scope}}/core` |
+| `{{ui}}` | `@` | `{{scope}}/ui` |
+
+| Placeholder | zod | valibot |
+|---|---|---|
+| `{{schemaLib-infer}}` | `z.infer` | `v.InferOutput` |
+| `{{schemaLib-parse s}}(x)` | `s.parse(x)` | `v.parse(s, x)` |
+
+For `{{schemaLib-parse s}}(x)`, rewrite the whole call, including its argument list, into the shape in the table.
+
+## 4. Self-check
+
+Search the rendered text for `{{` and `<!-- if`. Both must find nothing. `<!-- end -->` must not appear either. Fix the render and check again before showing drafts.

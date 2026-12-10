@@ -1,0 +1,116 @@
+---
+name: setup-frontend-rules
+description: Set up frontend Rule docs (project structure and conventions) for a Vite + React + shadcn project.
+disable-model-invocation: true
+---
+
+# Setup frontend rules
+
+Write Rule docs into `docs/agents/frontend/` of the current project, filled in for its choices, and point the agent instructions file at them. Rule docs say how code must look. Each one comes from a file in `templates/rules/` next to this SKILL.md.
+
+Work through the steps in order. Write nothing to the project until step 4 is approved.
+
+## 1. Explore and detect
+
+Read the project and record a detected value for each item below. Leave an item empty when nothing tells you.
+
+| Item | Where to look |
+|---|---|
+| `topology` | Workspaces in root `package.json` or `pnpm-workspace.yaml`, number of apps with a `vite.config.*`, a backend folder or server package. Values: `single-frontend`, `several-frontends`, `backend-one-frontend`, `backend-several-frontends` |
+| `packageManager` | Lockfile: `bun.lock`/`bun.lockb` is `bun`, `pnpm-lock.yaml` is `pnpm`, `package-lock.json` is `npm`, `yarn.lock` is `yarn` |
+| `schemaLib` | `zod` or `valibot` in `package.json` dependencies |
+| `iconLib` | `iconLibrary` in `components.json`, else `lucide-react` or `@tabler/icons-react` in dependencies |
+| `polymorphism` | shadcn base: `@base-ui/react` in dependencies or a `base-*` style in `components.json` is `render`; `@radix-ui/*` or `radix-ui` is `asChild` |
+| `appRoot` | Folder holding the frontend's `vite.config.*`, relative to the repo root (`.` for a single app) |
+
+If `docs/agents/frontend/setup.json` exists, load its answers and ask only the questions it has no answer for.
+
+Done when: every item has a detected value or is marked empty.
+
+## 2. Ask
+
+Ask one question at a time, in this order. Offer the detected value as the default so the user can accept it in one word.
+
+1. `topology`: one of the four values above.
+2. `placement`: `in-app` or `package-per-feature`. Suggest `in-app` for `single-frontend` and `backend-one-frontend`, `package-per-feature` otherwise. The user may override it.
+3. `schemaLib`: `zod` or `valibot`.
+4. `packageManager`: `bun`, `pnpm`, `npm` or `yarn`.
+5. `iconLib`: `lucide-react`, `@tabler/icons-react` or another package name.
+6. `responsive`: `mobile-first` or `desktop-only`.
+7. `reducedMotion`: `yes` or `no`.
+8. `appRoot` when `placement=in-app`, or `scope` (npm scope such as `@acme`) when `placement=package-per-feature`.
+9. `e2eBaseUrl`: the URL of the seeded e2e test environment, such as `http://localhost:5173`.
+
+Take `polymorphism` from detection without asking. If it was not detected, use `asChild`.
+
+Done when: every question has an answer and `polymorphism` is set.
+
+## 3. Render
+
+Render each template in `templates/rules/` with the answers, following [reference/placeholders.md](reference/placeholders.md). The output file name is the template file name, placed in `docs/agents/frontend/` at the repo root.
+
+Done when: every rendered doc starts with its `<!-- frontend-rules: <topic> v<N> -->` stamp and contains no `{{`, no `<!-- if` and no `<!-- end -->`.
+
+## 4. Show drafts and confirm
+
+Pick the pointer file: `CLAUDE.md` if it exists, else `AGENTS.md`. If neither exists, ask the user which one to create. Create only that one.
+
+List every file you will write or edit: each Rule doc, `setup.json`, and the pointer file. Show each rendered Rule doc and the pointer section. Let the user edit or drop items, then apply their changes.
+
+Done when: the user has approved the list.
+
+## 5. Write Rule docs
+
+Write each approved Rule doc to `docs/agents/frontend/` at the repo root.
+
+Done when: each approved doc exists on disk and a search of the folder for `{{` and `<!-- if` finds nothing.
+
+## 6. Write the pointer
+
+In the pointer file, write this section. If a `## Frontend rules` section already exists, replace it in place, from its heading up to the next `## ` heading or the end of the file. Otherwise append it.
+
+```markdown
+## Frontend rules
+
+Before writing frontend code, read the relevant Rule doc in `docs/agents/frontend/`:
+
+- `project-structure.md`: before adding files or folders, or adding imports between them.
+```
+
+Add one line per written Rule doc, saying when to read it. Use the path relative to the pointer file.
+
+Done when: the pointer file has exactly one `## Frontend rules` section listing every written doc.
+
+## 7. Write the Setup answers
+
+Write `docs/agents/frontend/setup.json` next to the Rule docs:
+
+```json
+{
+  "answers": {
+    "topology": "single-frontend",
+    "placement": "in-app",
+    "schemaLib": "zod",
+    "packageManager": "bun",
+    "iconLib": "lucide-react",
+    "responsive": "mobile-first",
+    "reducedMotion": "yes",
+    "polymorphism": "render",
+    "appRoot": ".",
+    "e2eBaseUrl": "http://localhost:5173"
+  },
+  "templates": {
+    "project-structure": 1
+  }
+}
+```
+
+Use `scope` instead of `appRoot` in package mode. `templates` maps each written doc's topic to the version in its stamp.
+
+Done when: `setup.json` holds every answer and one version per written doc.
+
+## 8. Summary
+
+Tell the user in a few lines which files were written or edited and which items they dropped.
+
+Done when: the summary is posted.
