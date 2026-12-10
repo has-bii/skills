@@ -1,15 +1,39 @@
 # skills
 
-Agent skills.
+[![skills.sh](https://skills.sh/b/has-bii/skills)](https://skills.sh/has-bii/skills)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/has-bii/skills)](https://github.com/has-bii/skills/commits/main)
 
-## setup-frontend-rules
+Agent skills for Claude Code, Codex and other agents that support [skills.sh](https://skills.sh).
 
-Writes frontend Rule docs, a Biome config and Scaffold files for a Vite + React + shadcn project, then points `CLAUDE.md` or `AGENTS.md` at the docs.
+## Skills
 
-### Install
+| Skill | What it does |
+|---|---|
+| [setup-frontend-rules](skills/setup-frontend-rules/README.md) | Writes frontend **Rule docs** (how code must look), a Biome config and **Scaffold files** for a Vite + React + shadcn project, then points `CLAUDE.md` or `AGENTS.md` at the docs. |
+
+## Install
 
 ```sh
 npx skills@latest add has-bii/skills --skill=setup-frontend-rules
 ```
 
-Then run `/setup-frontend-rules` in the project.
+Then run `/setup-frontend-rules` in your project. Each skill's README covers usage and before/after examples.
+
+## Security
+
+Skills listed on skills.sh are audited by [Gen Agent Trust Hub, Socket and Snyk](https://skills.sh/audits). This repo's results show up at [skills.sh/has-bii/skills](https://skills.sh/has-bii/skills) once it's listed.
+
+What the skills here do and don't do:
+
+- **No bundled scripts or binaries.** Each skill is markdown instructions plus template files.
+- **Nothing is written before you approve it.** `setup-frontend-rules` shows every file it will create or edit and waits for your OK.
+- **Existing files are kept.** Scaffold files are only created when missing. `biome.json` is merged and the pointer section in `CLAUDE.md`/`AGENTS.md` is replaced in place, with diffs shown first.
+- **No dependency installs.** Missing packages are listed with their install command for you to run.
+- **Only one network call.** If Biome isn't installed, the skill runs it through your package manager's runner (`bunx`, `pnpm dlx`, `npx`, `yarn dlx`), which downloads it.
+
+Found a problem? [Open an issue](https://github.com/has-bii/skills/issues).
+
+## License
+
+[MIT](LICENSE)
