@@ -56,7 +56,7 @@ Done when: every question has an answer, every contradiction with a detected val
 
 ## 3. Preflight
 
-Run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema`, `msw` and `vitestProjects`, and lists missing dependencies.
+Run Preflight as described in [reference/preflight.md](reference/preflight.md). It sets the render flags `queryClientQuery`, `react19`, `valibotStandardSchema` and `vitestProjects`, and lists missing dependencies.
 
 Done when: every Preflight flag has a value from [reference/setup-answers.md](reference/setup-answers.md) and every missing dependency is listed.
 
