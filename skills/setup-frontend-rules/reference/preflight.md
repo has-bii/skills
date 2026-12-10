@@ -31,7 +31,7 @@ Record every package below that is not installed. The summary and the violation 
 - Dependencies: `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/react-form`, `axios`, `zustand`, `sonner`, `class-variance-authority`, `clsx`, `tailwind-merge`, the `schemaLib` package, the `iconLib` package.
 - `clsx` and `tailwind-merge` exist to build `cn()`. Skip both when the project already has it another way: the `cn` package is installed (Step 1 rule 1), or a project source file exports a `cn` function (for example `src/lib/utils.ts` or the `ui` package). Record them only when neither is true.
 - When `schemaLib` is `valibot` and `valibotStandardSchema` is `no`, also add `@tanstack/valibot-adapter` and `@tanstack/valibot-form-adapter` to dependencies.
-- MSW must be v3 or later. When `msw` is installed below 3.0.0 (or its version cannot be read), record `msw@latest` as a missing dev dependency.
+- MSW must be v3 or later. When `msw` is installed below 3.0.0 (or its version cannot be read), record it in the missing dev dependencies as `msw@latest` (an upgrade), in place of the plain `msw` entry below, never both.
 - Dev dependencies: `@tanstack/router-plugin`, `babel-plugin-react-compiler`, `@biomejs/biome`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `msw`, `@playwright/test`.
   `@tanstack/router-plugin` is required, not optional: file-based routing is a fixed choice (see `project-structure.md`), and `renderRoute` needs the `routeTree.gen.ts` the plugin generates.
 

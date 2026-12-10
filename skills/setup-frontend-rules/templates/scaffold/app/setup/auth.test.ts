@@ -4,7 +4,7 @@ import { HttpResponse, http } from "msw"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { api, onUnauthorized } from "{{shared}}/lib/api-client"
 import { API_URL, server } from "{{shared}}/testing/server"
-import { registerAuthHandlers } from "./auth"
+import { registerAuthHandlers, SIGN_IN_PATH } from "./auth"
 
 describe("registerAuthHandlers", () => {
   afterEach(() => onUnauthorized(() => {}))
@@ -19,6 +19,6 @@ describe("registerAuthHandlers", () => {
     await api.get("/probe").catch(() => {})
 
     expect(queryClient.getQueryData(["me"])).toBeUndefined()
-    expect(router.navigate).toHaveBeenCalledWith({ to: "/sign-in" })
+    expect(router.navigate).toHaveBeenCalledWith({ to: SIGN_IN_PATH })
   })
 })
