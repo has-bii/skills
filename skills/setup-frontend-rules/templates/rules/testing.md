@@ -55,12 +55,7 @@ import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { server } from '{{shared}}/testing/server'
 
-<!-- if msw=3 -->
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-<!-- end -->
-<!-- if msw=1,2 -->
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
-<!-- end -->
 afterEach(() => {
   cleanup()
   server.resetHandlers()
@@ -80,7 +75,6 @@ afterAll(() => server.close())
 - `vi.mock` / `vi.stubGlobal` are allowed only for browser APIs jsdom lacks and for third-party modules with side effects.
 - Default handlers return the happy path. A test that needs a different response overrides it inline with `server.use(...)`:
 
-<!-- if msw=2,3 -->
 ```ts
 server.use(
   http.post(`${API_URL}/users`, () =>
@@ -91,21 +85,6 @@ server.use(
   ),
 )
 ```
-<!-- end -->
-<!-- if msw=1 -->
-```ts
-server.use(
-  rest.post(`${API_URL}/users`, (_req, res, ctx) =>
-    res(
-      ctx.status(422),
-      ctx.json({ code: 'validation', title: 'Invalid user', message: 'Check the fields.', details: { email: 'Email already taken' } }),
-    ),
-  ),
-)
-```
-
-- This is MSW v1 (`rest`, `res(ctx...)`). Use the v2 API (`http`, `HttpResponse`) after upgrading to MSW 2.
-<!-- end -->
 
 - There is no fake database. For a flow with several steps (create, then the list shows the new item), keep a local array in the test and have the overridden handlers read and write it.
 - To check what was sent, capture the request body inside the handler and assert on it. Never spy on the request function.
